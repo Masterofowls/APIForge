@@ -84,7 +84,7 @@ pub fn is_available() -> bool {
             .body()
             .deserialize()
     };
-    has_owner().unwrap_or(false)
+    matches!(crate::off_runtime(has_owner), Some(Ok(true)))
 }
 
 #[cfg(not(target_os = "linux"))]

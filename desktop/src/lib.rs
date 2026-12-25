@@ -200,6 +200,13 @@ fn show_failure(reason: &str) {
     };
 }
 
+/// The blocking calls of zbus panic on a thread of the async runtime, and
+/// commands and events of the backend run there.
+#[cfg(target_os = "linux")]
+pub(crate) fn off_runtime<T: Send>(call: impl FnOnce() -> T + Send) -> Option<T> {
+    std::thread::scope(|scope| scope.spawn(call).join().ok())
+}
+
 #[cfg(not(windows))]
 fn show_failure(reason: &str) {
     eprintln!("{reason}");
