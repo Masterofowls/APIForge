@@ -2,6 +2,12 @@ name: Linux
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      signed:
+        description: Sign the packages so that installed copies accept them as updates
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -74,9 +80,11 @@ jobs:
         working-directory: backend
       - run: npm run build:backend
         working-directory: desktop
-      - run: npm run build
+      - run: npm run build -- ${{ inputs.signed && '--config src-tauri/tauri.release.conf.json' || '' }}
         working-directory: desktop
         env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.signed && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.signed && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           APPIMAGE_EXTRACT_AND_RUN: "1"
           # strip would cut off the Python archive that PyInstaller appends to the executable.
           NO_STRIP: "true"
@@ -84,8 +92,8 @@ jobs:
         with:
           name: linux-packages
           path: |
-            desktop/src-tauri/target/release/bundle/appimage/*.AppImage
-            desktop/src-tauri/target/release/bundle/deb/*.deb
+            desktop/src-tauri/target/release/bundle/appimage/*.AppImage*
+            desktop/src-tauri/target/release/bundle/deb/*.deb*
           if-no-files-found: error
 
   smoke:
@@ -103,7 +111,9 @@ jobs:
         with:
           name: linux-packages
           path: packages
-      - run: sudo apt-get update && sudo apt-get install -y xvfb dbus imagemagick
+      # An AppImage takes the graphics driver libraries from the system. Every desktop has them,
+      # the runner does not.
+      - run: sudo apt-get update && sudo apt-get install -y xvfb dbus imagemagick libegl1 libgl1 libgbm1
       - name: Install the package
         if: matrix.package == 'deb'
         run: |

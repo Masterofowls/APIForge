@@ -98,3 +98,18 @@ cd desktop
 npm run build:backend
 NO_STRIP=true npm run build
 ```
+
+## Обновления и выпуск релиза
+
+В приложении: «Настройки» → «Проверить обновления». Установщик Windows, AppImage и `.deb` обновляются сами, для ZIP-версии открывается страница релиза. Обновление ставится, только если его подпись совпадает с ключом `plugins.updater.pubkey` в `tauri.conf.json`.
+
+Один раз создайте ключ подписи и сохраните его копию: без него установленные программы не примут новые версии.
+
+```powershell
+cd desktop
+npx tauri signer generate -w "$HOME\.tauri\apiforge.key"
+```
+
+Содержимое `apiforge.key.pub` впишите в `pubkey`, а закрытый ключ и пароль — в секреты GitHub `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+
+Для нового релиза поменяйте `version` в `desktop/package.json` и отправьте тег `v<версия>`. [Workflow Release](.github/workflows/release.yml) соберёт файлы и создаст черновик. Пользователи увидят обновление после его публикации.

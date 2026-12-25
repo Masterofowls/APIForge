@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: version
+        name: Check the version and the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          version=$(jq -r .version desktop/package.json)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but desktop/package.json has version $version"
+            exit 1
+          fi
+          if [[ -z "$SIGNING_KEY" ]]; then
+            echo "::error::The TAURI_SIGNING_PRIVATE_KEY secret is not set"
+            exit 1
+          fi
+          if [[ -z "$(jq -r .plugins.updater.pubkey desktop/src-tauri/tauri.conf.json)" ]]; then
+            echo "::error::The updater public key in tauri.conf.json is empty"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: prepare
+    uses: ./.github/workflows/linux.yml
+    with:
+      signed: true
+    secrets: inherit
+
+  windows:
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop/src-tauri
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci
+        working-directory: desktop
+      - run: uv sync --locked
+        working-directory: backend
+      - name: Check the interface
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm run coverage
+      - name: Check the backend
+        working-directory: backend
+        run: uv run pytest
+      - run: npm run build:backend
+        working-directory: desktop
+      - run: npm run build -- --config src-tauri/tauri.release.conf.json
+        working-directory: desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Collect the packages
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p out portable/APIForge
+          cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe* out/
+          cp desktop/src-tauri/target/release/apiforge.exe portable/APIForge/
+          cp -r backend/dist/apiforge-backend portable/APIForge/backend
+          cd portable
+          7z a "../out/APIForge_${VERSION}_x64-portable.zip" APIForge
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-packages
+          path: out
+          if-no-files-found: error
+
+  draft:
+    needs: [prepare, linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*-packages"
+          path: packages
+      - name: Create a draft release
+        run: |
+          mkdir release
+          find packages -type f -exec cp {} release/ \;
+          python3 .github/scripts/update_manifest.py "$VERSION" release \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          rm release/*.sig
+          (cd release && sha256sum APIForge_*) > sums.txt
+          { echo 'SHA-256'; echo; echo '```'; cat sums.txt; echo '```'; } > notes.md
+          gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag \
+            --title "APIForge $VERSION" --generate-notes --notes-file notes.md

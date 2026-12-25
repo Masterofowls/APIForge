@@ -1,11 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod backend;
+mod updates;
 
 use std::sync::Arc;
 
 use backend::{Backend, BackendConfig};
 use tauri::{Manager, RunEvent, State};
+use updates::PendingUpdate;
 
 #[tauri::command]
 async fn backend_config(backend: State<'_, Arc<Backend>>) -> Result<BackendConfig, String> {
@@ -24,8 +26,16 @@ fn main() {
                 let _ = window.set_focus();
             }
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_opener::init())
         .manage(Arc::new(Backend::default()))
-        .invoke_handler(tauri::generate_handler![backend_config])
+        .manage(PendingUpdate::default())
+        .invoke_handler(tauri::generate_handler![
+            backend_config,
+            updates::check_update,
+            updates::install_update,
+            updates::open_release_page
+        ])
         .setup(|app| {
             let backend = Arc::clone(&app.state::<Arc<Backend>>());
             let resources = app.path().resource_dir()?;
