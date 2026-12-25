@@ -1,0 +1,1257 @@
+_version: 2
+
+assertions.add:
+  en: Add check
+  ru: Добавить проверку
+assertions.empty:
+  en: "No checks yet. Add a condition, and APIForge will test every response against it."
+  ru: "Проверок пока нет. Добавьте условие, и APIForge сверит с ним каждый ответ."
+assertions.type:
+  en: What to check
+  ru: Что проверить
+assertions.target:
+  en: Where to look
+  ru: Где искать
+assertions.operator:
+  en: Condition
+  ru: Условие
+assertions.expected:
+  en: Expected value
+  ru: Ожидаемое значение
+assertions.delete:
+  en: "Delete check %{row}"
+  ru: "Удалить проверку %{row}"
+assertions.enable:
+  en: "Enable check %{row}"
+  ru: "Включить проверку %{row}"
+assertions.type_status:
+  en: Status code
+  ru: Код ответа
+assertions.type_response_time:
+  en: "Response time, ms"
+  ru: "Время ответа, мс"
+assertions.type_header:
+  en: Header
+  ru: Заголовок
+assertions.type_json_path:
+  en: JSON value
+  ru: Значение JSON
+assertions.type_body_text:
+  en: Response text
+  ru: Текст ответа
+assertions.target_header:
+  en: Content-Type
+  ru: Content-Type
+assertions.target_json_path:
+  en: "$.data[0].id"
+  ru: "$.data[0].id"
+assertions.operator_equals:
+  en: equals
+  ru: равно
+assertions.operator_not_equals:
+  en: does not equal
+  ru: не равно
+assertions.operator_less_than:
+  en: is less than
+  ru: меньше
+assertions.operator_greater_than:
+  en: is greater than
+  ru: больше
+assertions.operator_contains:
+  en: contains
+  ru: содержит
+assertions.operator_exists:
+  en: exists
+  ru: есть
+assertions.operator_not_exists:
+  en: does not exist
+  ru: отсутствует
+assertions.actual:
+  en: "Received: %{value}"
+  ru: "Получено: %{value}"
+assertions.passed:
+  en: Passed
+  ru: Пройдена
+assertions.failed:
+  en: Failed
+  ru: Не пройдена
+assertions.problem_truncated_body:
+  en: The response was not loaded in full
+  ru: Ответ загружен не полностью
+assertions.problem_body_not_json:
+  en: The response is not JSON
+  ru: Ответ не в формате JSON
+assertions.problem_invalid_json_path:
+  en: The JSONPath is invalid
+  ru: Ошибка в JSONPath
+assertions.problem_binary_body:
+  en: The response contains binary data
+  ru: Ответ содержит двоичные данные
+assertions.problem_not_a_number:
+  en: Only numbers can be compared
+  ru: Сравнить можно только числа
+assertions.problem_value_absent:
+  en: The response has no such value
+  ru: Значения нет в ответе
+
+backend.starting:
+  en: Backend is starting…
+  ru: Backend запускается…
+backend.ready:
+  en: Backend is running
+  ru: Backend работает
+backend.failed:
+  en: Backend is not running
+  ru: Backend не работает
+backend.not_started:
+  en: the backend did not start
+  ru: backend не запустился
+backend.exited:
+  en: "the backend stopped (%{status}), see its log"
+  ru: "backend остановился (%{status}), подробности в журнале"
+backend.timeout:
+  en: "the backend did not answer in %{seconds} s, see its log"
+  ru: "backend не ответил за %{seconds} с, подробности в журнале"
+backend.restart:
+  en: Restart backend
+  ru: Перезапустить backend
+backend.log:
+  en: Open log
+  ru: Открыть журнал
+backend.previous_busy:
+  en: "the previous APIForge is running: close it, then restart the backend to copy your data"
+  ru: "запущена предыдущая версия APIForge: закройте её и перезапустите backend, чтобы скопировать данные"
+backend.previous_failed:
+  en: the data of the previous APIForge could not be copied
+  ru: не удалось скопировать данные предыдущей версии APIForge
+
+backup.title:
+  en: Backup
+  ru: Резервная копия
+backup.text:
+  en: "The archive holds collections, environments and files to send. History and runs are not included."
+  ru: "В архив попадают коллекции, окружения и файлы для отправки. Истории и прогонов в нём нет."
+backup.scope:
+  en: What to save
+  ru: Что сохранить
+backup.scope_all:
+  en: All projects
+  ru: Все проекты
+backup.secrets:
+  en: Include secret values
+  ru: Включить значения секретов
+backup.secrets_warning:
+  en: Secrets will be written without encryption. Keep the archive in a safe place.
+  ru: Секреты будут записаны без шифрования. Храните архив в надёжном месте.
+backup.create:
+  en: Save backup
+  ru: Сохранить копию
+backup.restore:
+  en: Restore from file
+  ru: Восстановить из файла
+backup.restore_text:
+  en: Projects from a backup are added to the existing ones. Nothing is replaced.
+  ru: "Проекты из копии добавятся к существующим, ничего не заменяя."
+backup.restored:
+  en: "Restored: %{names}"
+  ru: "Восстановлено: %{names}"
+backup.open:
+  en: Back up or restore
+  ru: Создать или восстановить копию
+
+collections.title:
+  en: Collections
+  ru: Коллекции
+collections.new:
+  en: New collection
+  ru: Новая коллекция
+collections.new_request:
+  en: New request
+  ru: Новый запрос
+collections.rename:
+  en: Rename collection
+  ru: Переименовать коллекцию
+collections.delete:
+  en: Delete collection
+  ru: Удалить коллекцию
+collections.delete_text:
+  en: "Collection “%{name}” and all its requests will be deleted. Open tabs stay as drafts."
+  ru: "Коллекция «%{name}» и все её запросы будут удалены. Открытые вкладки останутся черновиками."
+collections.run:
+  en: Run all requests
+  ru: Запустить все запросы
+collections.import:
+  en: Import
+  ru: Импорт
+collections.import_short:
+  en: Import
+  ru: Импорт
+collections.export:
+  en: Export to Postman
+  ru: Экспорт в Postman
+collections.empty:
+  en: "No collections yet. You can send requests without one. To keep them, create a collection or import one."
+  ru: "Коллекций пока нет. Запросы можно отправлять и без них, а для хранения создайте коллекцию или импортируйте готовую."
+collections.no_requests:
+  en: No requests
+  ru: Нет запросов
+collections.import_done:
+  en: "Collection “%{name}” imported"
+  ru: "Коллекция «%{name}» импортирована"
+collections.import_requests_one:
+  en: "%{count} request added."
+  ru: "Добавлен %{count} запрос."
+collections.import_requests_other:
+  en: "%{count} requests added."
+  ru: "Добавлено %{count} запроса."
+collections.import_environment:
+  en: "Collection variables are saved in environment “%{name}”, which is now selected."
+  ru: "Переменные коллекции сохранены в окружение «%{name}», оно выбрано."
+collections.import_environment_done:
+  en: "Environment “%{name}” imported"
+  ru: "Окружение «%{name}» импортировано"
+collections.import_warnings:
+  en: "Some things were left out:"
+  ru: "Перенесено не всё:"
+collections.warning_scripts_skipped:
+  en: "scripts are not supported: %{count}"
+  ru: "скрипты не поддерживаются: %{count}"
+collections.warning_files_skipped:
+  en: "files to choose again: %{count}"
+  ru: "файлы нужно выбрать заново: %{count}"
+collections.warning_auth_skipped:
+  en: "unsupported authorization: %{count}"
+  ru: "способ авторизации не поддерживается: %{count}"
+collections.warning_bodies_skipped:
+  en: "unsupported body type: %{count}"
+  ru: "тип тела не поддерживается: %{count}"
+collections.warning_requests_skipped:
+  en: "invalid requests skipped: %{count}"
+  ru: "запросы с ошибками пропущены: %{count}"
+collections.import_text:
+  en: "Paste a cURL command, a link to an OpenAPI description or the text of a file. Postman and OpenAPI files can also be chosen on disk."
+  ru: "Вставьте команду cURL, ссылку на описание OpenAPI или содержимое файла. Файлы Postman и OpenAPI можно выбрать на диске."
+collections.import_field:
+  en: "Command, link or text"
+  ru: "Команда, ссылка или текст"
+collections.import_files:
+  en: Choose files
+  ru: Выбрать файлы
+collections.warning_cookies_skipped:
+  en: "cookie parameters are not supported: %{count}"
+  ru: "параметры cookie не поддерживаются: %{count}"
+collections.auth:
+  en: Collection authorization
+  ru: Авторизация коллекции
+collections.auth_title:
+  en: "Authorization of “%{name}”"
+  ru: "Авторизация коллекции «%{name}»"
+collections.auth_text:
+  en: It applies to every request set to “Same as collection”.
+  ru: "Её получают все запросы, у которых выбран способ «Как в коллекции»."
+collections.appearance:
+  en: Icon and color
+  ru: Значок и цвет
+collections.appearance_hint:
+  en: Press the chosen option again to clear it.
+  ru: "Нажмите выбранный вариант ещё раз, чтобы снять его."
+collections.color:
+  en: Color
+  ru: Цвет
+collections.icon:
+  en: Icon
+  ru: Значок
+collections.color_orange:
+  en: Orange
+  ru: Оранжевый
+collections.color_red:
+  en: Red
+  ru: Красный
+collections.color_green:
+  en: Green
+  ru: Зелёный
+collections.color_teal:
+  en: Teal
+  ru: Бирюзовый
+collections.color_blue:
+  en: Blue
+  ru: Синий
+collections.color_purple:
+  en: Purple
+  ru: Фиолетовый
+collections.icon_folder:
+  en: Folder
+  ru: Папка
+collections.icon_cart:
+  en: Cart
+  ru: Корзина
+collections.icon_user:
+  en: Person
+  ru: Человек
+collections.icon_lock:
+  en: Lock
+  ru: Замок
+collections.icon_bolt:
+  en: Bolt
+  ru: Молния
+collections.icon_database:
+  en: Database
+  ru: База данных
+collections.icon_cloud:
+  en: Cloud
+  ru: Облако
+collections.icon_star:
+  en: Star
+  ru: Звезда
+collections.import_requests_few:
+  en: "%{count} requests added."
+  ru: "Добавлено %{count} запроса."
+collections.import_requests_many:
+  en: "%{count} requests added."
+  ru: "Добавлено %{count} запросов."
+
+common.actions:
+  en: Actions
+  ru: Действия
+common.add:
+  en: Add
+  ru: Добавить
+common.cancel:
+  en: Cancel
+  ru: Отмена
+common.clear:
+  en: Clear
+  ru: Очистить
+common.close:
+  en: Close
+  ru: Закрыть
+common.create:
+  en: Create
+  ru: Создать
+common.delete:
+  en: Delete
+  ru: Удалить
+common.duplicate:
+  en: Duplicate
+  ru: Создать копию
+common.loading:
+  en: Loading…
+  ru: Загрузка…
+common.name:
+  en: Name
+  ru: Название
+common.open:
+  en: Open
+  ru: Открыть
+common.rename:
+  en: Rename
+  ru: Переименовать
+common.retry:
+  en: Try again
+  ru: Повторить
+common.save:
+  en: Save
+  ru: Сохранить
+common.saved:
+  en: Saved
+  ru: Сохранено
+common.copy:
+  en: Copy
+  ru: Копировать
+common.copied:
+  en: Copied
+  ru: Скопировано
+common.copy_name:
+  en: "%{name} (copy)"
+  ru: "%{name} (копия)"
+common.select_all:
+  en: Select all
+  ru: Выбрать всё
+
+compare.title:
+  en: Compare responses
+  ru: Сравнение ответов
+compare.property:
+  en: Property
+  ru: Показатель
+compare.no_body:
+  en: The body of one of the responses was not kept. Text responses of the last 200 requests are stored.
+  ru: Тело одного из ответов не сохранено. Хранятся текстовые ответы последних 200 запросов.
+compare.truncated:
+  en: "Only the beginning is compared: history keeps up to 256 KB of a response."
+  ru: "Сравнивается начало ответа: в истории хранится до 256 КБ."
+compare.same_body:
+  en: The response bodies are the same.
+  ru: Тела ответов совпадают.
+
+dashboard.period:
+  en: Last 14 days
+  ru: За 14 дней
+dashboard.requests:
+  en: Requests
+  ru: Запросы
+dashboard.success_rate:
+  en: Successful responses
+  ru: Успешные ответы
+dashboard.average:
+  en: Average response time
+  ru: Среднее время ответа
+dashboard.runs:
+  en: Passed runs
+  ru: Успешные прогоны
+dashboard.no_data:
+  en: No data
+  ru: Нет данных
+dashboard.by_day:
+  en: Responses by day
+  ru: Ответы по дням
+dashboard.succeeded:
+  en: Successful
+  ru: Успешные
+dashboard.failed:
+  en: Failed
+  ru: С ошибкой
+dashboard.recent_runs:
+  en: Recent runs
+  ru: Последние прогоны
+dashboard.all_runs:
+  en: All runs
+  ru: Все прогоны
+dashboard.empty_title:
+  en: No statistics yet
+  ru: Статистики пока нет
+dashboard.empty_text:
+  en: Send your first request to see response times and the success rate here.
+  ru: "Отправьте первый запрос, и здесь появятся время ответов и доля успешных."
+dashboard.to_requests:
+  en: Open requests
+  ru: Открыть запросы
+dashboard.most:
+  en: "Most in a day: %{count}"
+  ru: "Максимум за день: %{count}"
+
+environments.label:
+  en: Environment
+  ru: Окружение
+environments.none:
+  en: No environment
+  ru: Без окружения
+environments.new:
+  en: New environment
+  ru: Новое окружение
+environments.delete:
+  en: Delete environment
+  ru: Удалить окружение
+environments.delete_text:
+  en: "Environment “%{name}” and its variables will be deleted."
+  ru: "Окружение «%{name}» и его переменные будут удалены."
+environments.empty_title:
+  en: No environments yet
+  ru: Окружений пока нет
+environments.empty_text:
+  en: "An environment holds addresses and keys. In a request, write the variable name in double curly braces."
+  ru: Окружение хранит адреса и ключи. В запросе указывайте имя переменной в двойных фигурных скобках.
+environments.secret:
+  en: Secret
+  ru: Секрет
+environments.row_secret:
+  en: "Secret, row %{row}"
+  ru: "Секрет, строка %{row}"
+environments.secret_saved:
+  en: Value is saved and hidden
+  ru: Значение сохранено и скрыто
+environments.add_variable:
+  en: Add variable
+  ru: Добавить переменную
+environments.secret_hint:
+  en: Secrets are hidden in the app and in history. On disk they are stored unencrypted.
+  ru: Секреты скрыты в интерфейсе и истории. На диске они хранятся без шифрования.
+environments.invalid_name:
+  en: "Use letters, digits, dots, hyphens and underscores"
+  ru: "Имя: буквы, цифры, точка, дефис и подчёркивание"
+environments.default_name:
+  en: Default
+  ru: Основное
+environments.create_variable:
+  en: "Create %{name}"
+  ru: "Создать %{name}"
+environments.rename_everywhere:
+  en: Also rename in requests and other environments
+  ru: Переименовать также в запросах и других окружениях
+
+error.not_ready:
+  en: The backend is not running yet. Wait for it to start and try again.
+  ru: Backend ещё не запущен. Дождитесь запуска и повторите попытку.
+error.network:
+  en: "No connection to the backend: %{reason}"
+  ru: "Нет связи с backend: %{reason}"
+error.format:
+  en: "The backend answered in an unexpected format: %{reason}"
+  ru: "Backend ответил в неожиданном формате: %{reason}"
+error.file:
+  en: "The file could not be read or saved: %{reason}"
+  ru: "Не удалось прочитать или сохранить файл: %{reason}"
+
+errors.unknown:
+  en: "The action failed. %{message}"
+  ru: "Не удалось выполнить действие. %{message}"
+errors.backend_unavailable:
+  en: The local server is not responding. Restart APIForge.
+  ru: Локальный сервер не отвечает. Перезапустите APIForge.
+errors.unauthorized:
+  en: The local server denied access. Restart APIForge.
+  ru: Нет доступа к локальному серверу. Перезапустите APIForge.
+errors.not_found:
+  en: The item was not found. It may already be deleted.
+  ru: "Запись не найдена. Возможно, она уже удалена."
+errors.validation_failed:
+  en: "Check the fields: some values are not valid."
+  ru: "Проверьте заполнение полей: некоторые значения не подходят."
+errors.internal_error:
+  en: The local server failed. See backend.log for details.
+  ru: Ошибка локального сервера. Подробности записаны в backend.log.
+errors.unknown_variables:
+  en: "Unknown variables: %{names}. Add them to the environment or choose another one."
+  ru: "Нет переменных: %{names}. Добавьте их в окружение или выберите другое."
+errors.cyclic_variables:
+  en: "Variables refer to each other: %{names}. Fix them in the environment."
+  ru: "Переменные ссылаются друг на друга: %{names}. Исправьте их в окружении."
+errors.duplicate_variable:
+  en: "Variable %{names} is listed twice. Keep one or disable the other."
+  ru: "Переменная %{names} указана дважды. Оставьте одну или отключите лишнюю."
+errors.secret_value_required:
+  en: "To make %{names} a regular variable, enter its value again."
+  ru: "Чтобы сделать %{names} обычной переменной, введите её значение заново."
+errors.project_mismatch:
+  en: The item belongs to another project.
+  ru: Запись относится к другому проекту.
+errors.order_mismatch:
+  en: The list has changed. Move the item again.
+  ru: Список изменился. Повторите перемещение.
+errors.empty_collection:
+  en: The collection has no requests. Add at least one.
+  ru: В коллекции нет запросов. Добавьте хотя бы один.
+errors.samples_unavailable:
+  en: Postman Echo and httpbin do not answer. Check your connection and try again.
+  ru: Postman Echo и httpbin не отвечают. Проверьте подключение и повторите попытку.
+errors.file_missing:
+  en: The file was not found. Choose it again.
+  ru: Файл не найден. Выберите его заново.
+errors.file_too_large:
+  en: The file is larger than 50 MB. Choose a smaller one.
+  ru: Файл больше 50 МБ. Выберите файл меньше.
+errors.timeout:
+  en: The server did not respond in time. Increase the timeout in the request settings.
+  ru: Сервер не ответил вовремя. Увеличьте время ожидания в настройках запроса.
+errors.tls_error:
+  en: "The server certificate is not valid. For a test server, turn verification off in the request settings."
+  ru: Сертификат сервера не прошёл проверку. Для тестового сервера её можно отключить в настройках запроса.
+errors.connect_failed:
+  en: "Could not connect to the server. Check the address, port and network."
+  ru: "Не удалось подключиться к серверу. Проверьте адрес, порт и сеть."
+errors.invalid_url:
+  en: "The URL is not valid. Example: https://api.example.com/orders"
+  ru: "Адрес записан с ошибкой. Пример: https://api.example.com/orders"
+errors.too_many_redirects:
+  en: The server keeps redirecting the request.
+  ru: Сервер перенаправляет запрос по кругу.
+errors.invalid_request:
+  en: "The request cannot be sent: check the headers, they must not contain line breaks."
+  ru: "Запрос нельзя отправить: проверьте заголовки, в них не должно быть переносов строк."
+errors.network_error:
+  en: "The connection was lost. %{message}"
+  ru: "Соединение прервалось. %{message}"
+errors.unsupported_import:
+  en: "Unknown format. Postman collections (v2.0 and v2.1) and environments, OpenAPI 3 and Swagger 2 are supported."
+  ru: "Формат не распознан. Подходят коллекции (v2.0 и v2.1) и окружения Postman, OpenAPI 3 и Swagger 2."
+errors.import_download_failed:
+  en: "Could not load the file from this link. %{message}"
+  ru: "Не удалось загрузить файл по ссылке. %{message}"
+errors.invalid_curl:
+  en: Could not read the cURL command. Check the quotes and the URL.
+  ru: Команду cURL не удалось разобрать. Проверьте кавычки и адрес.
+errors.invalid_graphql_variables:
+  en: GraphQL variables must be a JSON object.
+  ru: Переменные GraphQL должны быть объектом JSON.
+errors.invalid_backup:
+  en: "This is not an APIForge backup, or the file is damaged."
+  ru: "Это не резервная копия APIForge, или файл повреждён."
+errors.body_not_json:
+  en: The response is not JSON.
+  ru: Ответ не в формате JSON.
+errors.invalid_json_path:
+  en: "Invalid JSONPath. Example: $.items[0].id"
+  ru: "Ошибка в JSONPath. Пример: $.items[0].id"
+
+history.search:
+  en: Search by URL
+  ru: Поиск по адресу
+history.clear:
+  en: Clear history
+  ru: Очистить историю
+history.clear_text:
+  en: The project’s request history will be deleted. Overview statistics will be reset too.
+  ru: История запросов проекта будет удалена. Статистика на странице «Обзор» тоже обнулится.
+history.empty_title:
+  en: History is empty
+  ru: История пуста
+history.empty_text:
+  en: "Sent requests will appear here. The last 2,000 are kept."
+  ru: Отправленные запросы появятся здесь. Хранятся последние 2000.
+history.nothing_found:
+  en: No requests match this URL
+  ru: По этому адресу ничего не найдено
+history.time:
+  en: Time
+  ru: Время
+history.request:
+  en: Request
+  ru: Запрос
+history.status:
+  en: Status
+  ru: Ответ
+history.duration:
+  en: Duration
+  ru: Длительность
+history.size:
+  en: Size
+  ru: Размер
+history.from_run:
+  en: Run
+  ru: Прогон
+history.open:
+  en: "Open “%{name}” in a new tab"
+  ru: "Открыть «%{name}» в новой вкладке"
+history.body_omitted:
+  en: The request body is larger than 256 KB and was not kept in history. Add it again.
+  ru: Тело запроса больше 256 КБ и в историю не попало. Добавьте его заново.
+history.compare:
+  en: Compare
+  ru: Сравнить
+history.pick:
+  en: Select to compare
+  ru: Выбрать для сравнения
+history.unpick:
+  en: Remove from comparison
+  ru: Убрать из сравнения
+history.pick_item:
+  en: "Select to compare: %{name}"
+  ru: "Выбрать для сравнения: %{name}"
+history.page:
+  en: Pages of the history
+  ru: Страницы истории
+history.compare_hint:
+  en: Select two responses to compare them
+  ru: "Отметьте два ответа, чтобы сравнить их"
+
+nav.main:
+  en: Main menu
+  ru: Основное меню
+nav.dashboard:
+  en: Overview
+  ru: Обзор
+nav.requests:
+  en: Requests
+  ru: Запросы
+nav.environments:
+  en: Environments
+  ru: Окружения
+nav.runs:
+  en: Runs
+  ru: Прогоны
+nav.history:
+  en: History
+  ru: История
+nav.settings:
+  en: Settings
+  ru: Настройки
+nav.collapse:
+  en: Collapse menu
+  ru: Свернуть меню
+nav.expand:
+  en: Expand menu
+  ru: Развернуть меню
+
+projects.label:
+  en: Project
+  ru: Проект
+projects.new:
+  en: New project
+  ru: Новый проект
+projects.rename:
+  en: Rename project
+  ru: Переименовать проект
+projects.delete:
+  en: Delete project
+  ru: Удалить проект
+projects.delete_text:
+  en: "Project “%{name}” will be deleted with its collections, environments, history and runs. This cannot be undone."
+  ru: "Проект «%{name}» будет удалён вместе с коллекциями, окружениями, историей и прогонами. Отменить удаление нельзя."
+projects.default_name:
+  en: My project
+  ru: Мой проект
+
+requests.untitled:
+  en: New request
+  ru: Новый запрос
+requests.tabs:
+  en: Open requests
+  ru: Открытые запросы
+requests.close_tab:
+  en: "Close tab “%{name}”"
+  ru: "Закрыть вкладку «%{name}»"
+requests.unsaved:
+  en: has unsaved changes
+  ru: есть несохранённые изменения
+requests.discard_title:
+  en: Close without saving?
+  ru: Закрыть без сохранения?
+requests.discard_text:
+  en: "Changes to “%{name}” will be lost."
+  ru: "Изменения в запросе «%{name}» пропадут."
+requests.discard:
+  en: Don’t save
+  ru: Не сохранять
+requests.empty_title:
+  en: No open requests
+  ru: Нет открытых запросов
+requests.empty_text:
+  en: Choose a request in a collection or create a new one.
+  ru: Выберите запрос в списке коллекций или создайте новый.
+requests.method:
+  en: Method
+  ru: Метод
+requests.url:
+  en: URL
+  ru: Адрес
+requests.url_placeholder:
+  en: "https://api.example.com/orders or {{example}}/orders"
+  ru: "https://api.example.com/orders или {{example}}/orders"
+requests.send:
+  en: Send
+  ru: Отправить
+requests.stop:
+  en: Stop
+  ru: Остановить
+requests.save_title:
+  en: Save request
+  ru: Сохранить запрос
+requests.collection:
+  en: Collection
+  ru: Коллекция
+requests.new_collection_name:
+  en: New collection name
+  ru: Название новой коллекции
+requests.delete:
+  en: Delete request
+  ru: Удалить запрос
+requests.delete_text:
+  en: "Request “%{name}” will be deleted from the collection."
+  ru: "Запрос «%{name}» будет удалён из коллекции."
+requests.rename:
+  en: Rename request
+  ru: Переименовать запрос
+requests.move_up:
+  en: Move up
+  ru: Переместить выше
+requests.move_down:
+  en: Move down
+  ru: Переместить ниже
+requests.show_collections:
+  en: Show collections
+  ru: Показать коллекции
+requests.missing_variables:
+  en: "Not in the selected environment: %{names}"
+  ru: "Нет в выбранном окружении: %{names}"
+requests.section_label:
+  en: Request sections
+  ru: Части запроса
+requests.params:
+  en: Params
+  ru: Параметры
+requests.headers:
+  en: Headers
+  ru: Заголовки
+requests.body:
+  en: Body
+  ru: Тело
+requests.auth:
+  en: Authorization
+  ru: Авторизация
+requests.assertions:
+  en: Checks
+  ru: Проверки
+requests.options:
+  en: Settings
+  ru: Настройки
+requests.key:
+  en: Key
+  ru: Ключ
+requests.value:
+  en: Value
+  ru: Значение
+requests.row_key:
+  en: "Key, row %{row}"
+  ru: "Ключ, строка %{row}"
+requests.row_value:
+  en: "Value, row %{row}"
+  ru: "Значение, строка %{row}"
+requests.row_enabled:
+  en: "Enable row %{row}"
+  ru: "Включить строку %{row}"
+requests.row_delete:
+  en: "Delete row %{row}"
+  ru: "Удалить строку %{row}"
+requests.row_type:
+  en: "Type, row %{row}"
+  ru: "Тип, строка %{row}"
+requests.field_text:
+  en: Text
+  ru: Текст
+requests.field_file:
+  en: File
+  ru: Файл
+requests.choose_file:
+  en: Choose file
+  ru: Выбрать файл
+requests.body_mode:
+  en: Body type
+  ru: Тип тела
+requests.body_none:
+  en: No body
+  ru: Без тела
+requests.body_json:
+  en: JSON
+  ru: JSON
+requests.body_text:
+  en: Text
+  ru: Текст
+requests.body_form:
+  en: Form
+  ru: Форма
+requests.body_multipart:
+  en: Form with files
+  ru: Форма с файлами
+requests.body_file:
+  en: File
+  ru: Файл
+requests.body_none_text:
+  en: The request is sent without a body.
+  ru: Запрос отправляется без тела.
+requests.format:
+  en: Format
+  ru: Форматировать
+requests.format_failed:
+  en: "This is not valid JSON. Check brackets, quotes and commas."
+  ru: "Это не похоже на JSON. Проверьте скобки, кавычки и запятые."
+requests.auth_type:
+  en: Authorization type
+  ru: Способ авторизации
+requests.auth_none:
+  en: No authorization
+  ru: Без авторизации
+requests.auth_bearer:
+  en: Bearer token
+  ru: Bearer-токен
+requests.auth_basic:
+  en: Username and password (Basic)
+  ru: Логин и пароль (Basic)
+requests.auth_api_key:
+  en: API key
+  ru: API-ключ
+requests.auth_none_text:
+  en: No authorization header is added.
+  ru: Заголовок авторизации не добавляется.
+requests.auth_hint:
+  en: "To keep a secret out of the request, create a secret variable in the environment and put its name in double curly braces."
+  ru: "Чтобы не хранить секрет в запросе, создайте секретную переменную в окружении и укажите её имя в двойных фигурных скобках."
+requests.token:
+  en: Token
+  ru: Токен
+requests.username:
+  en: Username
+  ru: Логин
+requests.password:
+  en: Password
+  ru: Пароль
+requests.placement:
+  en: Add to
+  ru: Куда добавить
+requests.placement_header:
+  en: Header
+  ru: В заголовок
+requests.placement_query:
+  en: Query string
+  ru: В параметры адреса
+requests.timeout:
+  en: "Timeout, s"
+  ru: "Время ожидания, с"
+requests.timeout_range:
+  en: "0.1–600"
+  ru: "0,1–600"
+requests.follow_redirects:
+  en: Follow redirects
+  ru: Переходить по перенаправлениям
+requests.verify_tls:
+  en: Verify the server certificate
+  ru: Проверять сертификат сервера
+requests.verify_tls_off:
+  en: The certificate is not verified. Turn this off for test servers only.
+  ru: Сертификат не проверяется. Отключайте проверку только для тестовых серверов.
+requests.suggestions:
+  en: Suggestions
+  ru: Подсказки
+requests.copy_curl:
+  en: Copy as cURL
+  ru: Копировать как cURL
+requests.copied_masked:
+  en: Copied. Secrets are replaced with asterisks; the preview can show them.
+  ru: "Скопировано. Секреты заменены звёздочками, открыть их можно в предпросмотре."
+requests.curl_files_one:
+  en: "Choose %{count} file from the cURL command again."
+  ru: "Выберите заново %{count} файл из команды cURL."
+requests.curl_files_other:
+  en: "Choose %{count} files from the cURL command again."
+  ru: "Выберите заново %{count} файла из команды cURL."
+requests.move_to:
+  en: "Move to “%{name}”"
+  ru: "Переместить в «%{name}»"
+requests.close_others:
+  en: Close others
+  ru: Закрыть остальные
+requests.close_all:
+  en: Close all
+  ru: Закрыть все
+requests.discard_many_one:
+  en: "Changes in %{count} request will be lost."
+  ru: "Изменения в %{count} запросе пропадут."
+requests.discard_many_other:
+  en: "Changes in %{count} requests will be lost."
+  ru: "Изменения в %{count} запроса пропадут."
+requests.preview:
+  en: Preview request
+  ru: Предпросмотр запроса
+requests.preview_view:
+  en: Preview format
+  ru: Вид предпросмотра
+requests.preview_request:
+  en: Request
+  ru: Запрос
+requests.preview_curl:
+  en: cURL
+  ru: cURL
+requests.preview_powershell:
+  en: PowerShell
+  ru: PowerShell
+requests.preview_python:
+  en: Python
+  ru: Python
+requests.preview_javascript:
+  en: JavaScript
+  ru: JavaScript
+requests.preview_truncated:
+  en: Only the beginning of the body is shown.
+  ru: Показано начало тела.
+requests.show_secrets:
+  en: Show secrets
+  ru: Показать секреты
+requests.path_params:
+  en: Path variables
+  ru: Переменные пути
+requests.path_param_value:
+  en: "Value of %{name} in the path"
+  ru: "Значение %{name} в пути"
+requests.body_graphql:
+  en: GraphQL
+  ru: GraphQL
+requests.body_xml:
+  en: XML
+  ru: XML
+requests.body_yaml:
+  en: YAML
+  ru: YAML
+requests.graphql_query:
+  en: GraphQL query
+  ru: Запрос GraphQL
+requests.graphql_variables:
+  en: GraphQL variables (JSON)
+  ru: Переменные GraphQL (JSON)
+requests.schema_load:
+  en: Load schema
+  ru: Загрузить схему
+requests.schema_reload:
+  en: Reload schema
+  ru: Обновить схему
+requests.schema_ready:
+  en: "Schema loaded: the editor suggests fields and marks errors."
+  ru: "Схема загружена: редактор подсказывает поля и отмечает ошибки."
+requests.schema_hint:
+  en: With a schema the editor suggests fields and marks errors.
+  ru: По схеме редактор подсказывает поля и отмечает ошибки.
+requests.schema_failed:
+  en: "The server did not return a schema. Check the URL and authorization: some servers keep it closed."
+  ru: "Сервер не отдал схему. Проверьте адрес и авторизацию: на некоторых серверах схема закрыта."
+requests.auth_inherit:
+  en: Same as collection
+  ru: Как в коллекции
+requests.auth_inherit_draft:
+  en: "This request is not in a collection yet, so it is sent without authorization."
+  ru: "Запрос ещё не сохранён в коллекцию, поэтому отправляется без авторизации."
+requests.auth_inherit_none:
+  en: "“%{name}” has no authorization. Add it in the collection menu."
+  ru: "У коллекции «%{name}» авторизация не задана. Её можно добавить в меню коллекции."
+requests.auth_inherit_text:
+  en: "Uses the authorization of “%{name}”: %{type}."
+  ru: "Используется авторизация коллекции «%{name}»: %{type}."
+requests.curl_files_few:
+  en: "Choose %{count} files from the cURL command again."
+  ru: "Выберите заново %{count} файла из команды cURL."
+requests.curl_files_many:
+  en: "Choose %{count} files from the cURL command again."
+  ru: "Выберите заново %{count} файлов из команды cURL."
+requests.discard_many_few:
+  en: "Changes in %{count} requests will be lost."
+  ru: "Изменения в %{count} запросах пропадут."
+requests.discard_many_many:
+  en: "Changes in %{count} requests will be lost."
+  ru: "Изменения в %{count} запросах пропадут."
+requests.schema_loaded:
+  en: "Schema loaded: the editor suggests fields."
+  ru: "Схема загружена: редактор подсказывает поля."
+requests.schema_help:
+  en: With a schema the editor suggests fields.
+  ru: Со схемой редактор подсказывает поля.
+
+response.empty:
+  en: The server response will appear here.
+  ru: Здесь появится ответ сервера.
+response.shortcut:
+  en: "Ctrl + Enter sends the request, Ctrl + S saves it."
+  ru: "Ctrl + Enter отправляет запрос, Ctrl + S сохраняет."
+response.pending:
+  en: Waiting for the response…
+  ru: Ждём ответ…
+response.failed:
+  en: No response received
+  ru: Ответ не получен
+response.time:
+  en: Time
+  ru: Время
+response.size:
+  en: Size
+  ru: Размер
+response.checks:
+  en: Checks
+  ru: Проверки
+response.checks_value:
+  en: "%{passed} of %{total}"
+  ru: "%{passed} из %{total}"
+response.body:
+  en: Body
+  ru: Тело
+response.headers:
+  en: Headers
+  ru: Заголовки
+response.formatted:
+  en: Formatted
+  ru: Форматированный
+response.raw:
+  en: Raw
+  ru: Исходный
+response.search:
+  en: Find
+  ru: Найти
+response.download:
+  en: Download
+  ru: Скачать
+response.empty_body:
+  en: The server returned an empty body.
+  ru: Сервер вернул пустое тело.
+response.binary:
+  en: Binary data. Download the file to open it.
+  ru: "Двоичные данные. Скачайте файл, чтобы его открыть."
+response.truncated_size:
+  en: The response is larger than 5 MB. Only the beginning is shown.
+  ru: Ответ больше 5 МБ. Показано начало.
+response.truncated_timeout:
+  en: The timeout ran out. Only the received part is shown.
+  ru: Время ожидания истекло. Показана полученная часть.
+response.no_checks:
+  en: This request has no checks.
+  ru: В запросе нет проверок.
+response.show_beside:
+  en: Show response beside the request
+  ru: Показывать ответ сбоку от запроса
+response.show_below:
+  en: Show response below the request
+  ru: Показывать ответ под запросом
+response.open_link:
+  en: Open in a new request (Alt + Enter)
+  ru: Открыть в новом запросе (Alt + Enter)
+response.compare:
+  en: Compare with previous
+  ru: Сравнить с предыдущим
+response.filter:
+  en: JSONPath filter
+  ru: Фильтр JSONPath
+response.filter_empty:
+  en: Nothing found at this path
+  ru: По этому пути ничего не найдено
+response.saved:
+  en: "Saved to %{path}"
+  ru: "Сохранено: %{path}"
+
+runs.start_action:
+  en: Run
+  ru: Запустить
+runs.rule:
+  en: Requests run in order. A request without checks passes if the status code is below 400.
+  ru: "Запросы идут по порядку. Запрос без проверок успешен, если код ответа ниже 400."
+runs.empty_title:
+  en: No runs yet
+  ru: Прогонов пока нет
+runs.empty_text:
+  en: Run a collection to check all its requests at once.
+  ru: "Запустите коллекцию, чтобы проверить все её запросы сразу."
+runs.collection:
+  en: Collection
+  ru: Коллекция
+runs.status:
+  en: Result
+  ru: Результат
+runs.progress:
+  en: Passed
+  ru: Успешно
+runs.progress_value:
+  en: "%{passed} of %{total}"
+  ru: "%{passed} из %{total}"
+runs.duration:
+  en: Duration
+  ru: Длительность
+runs.started:
+  en: Started
+  ru: Начало
+runs.status_running:
+  en: Running
+  ru: Идёт
+runs.status_passed:
+  en: Passed
+  ru: Успешно
+runs.status_failed:
+  en: Failed
+  ru: Есть ошибки
+runs.status_cancelled:
+  en: Stopped
+  ru: Остановлен
+runs.status_interrupted:
+  en: Interrupted
+  ru: Прерван
+runs.cancel:
+  en: Stop run
+  ru: Остановить прогон
+runs.delete:
+  en: Delete run
+  ru: Удалить прогон
+runs.delete_text:
+  en: "The run report for collection “%{name}” will be deleted."
+  ru: "Отчёт о прогоне коллекции «%{name}» будет удалён."
+runs.no_checks:
+  en: "No checks, the status code was used."
+  ru: "Проверок нет, учтён код ответа."
+runs.result_passed:
+  en: Passed
+  ru: Успешно
+runs.result_failed:
+  en: Failed
+  ru: Ошибка
+runs.waiting:
+  en: Waiting for the first result…
+  ru: Ждём первый результат…
+runs.finished_passed:
+  en: "All requests passed: %{passed} of %{total}"
+  ru: "Все запросы прошли: %{passed} из %{total}"
+runs.finished_failed:
+  en: "Passed %{passed} of %{total}"
+  ru: "Прошли %{passed} из %{total}"
+runs.page:
+  en: Pages of the runs
+  ru: Страницы прогонов
+
+samples.run:
+  en: Run sample tests
+  ru: Запустить тестовые запросы
+samples.hint:
+  en: "Sample tests send 10 requests to Postman Echo, or to httpbin if it does not answer."
+  ru: "Тестовая коллекция отправляет 10 запросов в Postman Echo, а если он не отвечает — в httpbin."
+samples.started:
+  en: "Sample tests use %{service}"
+  ru: "Тестовые запросы идут в %{service}"
+
+settings.theme:
+  en: Theme
+  ru: Тема
+settings.theme_system:
+  en: As in the system
+  ru: Как в системе
+settings.theme_light:
+  en: Light
+  ru: Светлая
+settings.theme_dark:
+  en: Dark
+  ru: Тёмная
+settings.language:
+  en: Language
+  ru: Язык
+settings.window:
+  en: Window
+  ru: Окно
+settings.close_to_tray:
+  en: Keep running in the tray after closing the window
+  ru: Оставаться в трее после закрытия окна
+settings.autostart:
+  en: Start when I sign in
+  ru: Запускать при входе в систему
+settings.updates:
+  en: Updates
+  ru: Обновления
+settings.not_saved:
+  en: "The setting is not saved: %{reason}"
+  ru: "Настройка не сохранена: %{reason}"
+
+tray.open:
+  en: Open
+  ru: Открыть
+tray.quit:
+  en: Quit
+  ru: Выйти
+
+updates.version:
+  en: "Version %{version}"
+  ru: "Версия %{version}"
+updates.unavailable:
+  en: This copy does not update itself.
+  ru: Эта копия не обновляется автоматически.
+updates.checking:
+  en: Looking for a new version…
+  ru: Ищем новую версию…
+updates.downloading:
+  en: "Downloading the update: %{percent}%"
+  ru: "Обновление загружается: %{percent} %"
+updates.up_to_date:
+  en: You have the latest version.
+  ru: Установлена последняя версия.
+updates.ready:
+  en: "Version %{version} is downloaded. It installs after a restart."
+  ru: "Версия %{version} загружена. Она установится после перезапуска."
+updates.failed:
+  en: "The update failed: %{reason}"
+  ru: "Не удалось обновить: %{reason}"
+updates.check:
+  en: Check for updates
+  ru: Проверить обновления
+updates.install:
+  en: Restart and update
+  ru: Перезапустить и обновить
+updates.automatic:
+  en: Check automatically
+  ru: Проверять автоматически

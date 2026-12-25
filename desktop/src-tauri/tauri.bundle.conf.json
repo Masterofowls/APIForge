@@ -1,3 +1,0 @@
-{
-  "bundle": { "resources": { "../../backend/dist/apiforge-backend": "backend" } }
-}

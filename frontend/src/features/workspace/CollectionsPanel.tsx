@@ -23,7 +23,7 @@ import {
   useUpdateRequestMutation,
 } from '../../shared/api/api';
 import type { Collection, RequestSummary } from '../../shared/api/types';
-import { downloadBlob } from '../../shared/lib/download';
+import { saveBlob } from '../../shared/lib/download';
 import ActionsMenu, { type MenuAction } from '../../shared/ui/ActionsMenu';
 import ConfirmDialog from '../../shared/ui/ConfirmDialog';
 import NameDialog from '../../shared/ui/NameDialog';
@@ -135,7 +135,7 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
     attempt(async () => {
       const document = await exportPostman(collection.id).unwrap();
       const blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, `${collection.name}.postman_collection.json`);
+      saveBlob(blob, `${collection.name}.postman_collection.json`);
     });
 
   const swapped = (ids: string[], index: number, offset: -1 | 1) => {

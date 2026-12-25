@@ -1,7 +1,9 @@
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.main import create_app
 
 
 def test_rejects_missing_and_wrong_token(client):
@@ -24,14 +26,18 @@ def test_rejects_foreign_host_and_origin(client):
     assert "access-control-allow-origin" not in response.headers
 
 
-def test_allows_desktop_origin(client):
+@pytest.mark.parametrize("dev", [True, False])
+def test_allows_the_web_interface_only_in_development(tmp_path, dev):
+    origin = "http://127.0.0.1:5173"
+    settings = Settings(token="test-token-1234567890", data_dir=tmp_path, dev=dev)
     preflight = {
-        "Origin": "http://tauri.localhost",
+        "Origin": origin,
         "Access-Control-Request-Method": "PATCH",
         "Access-Control-Request-Headers": "x-apiforge-token,content-type",
     }
-    response = client.options("/api/projects", headers=preflight)
-    assert response.headers["access-control-allow-origin"] == "http://tauri.localhost"
+    with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
+        response = client.options("/api/projects", headers=preflight)
+    assert response.headers.get("access-control-allow-origin") == (origin if dev else None)
 
 
 def test_token_is_required_at_startup(tmp_path):

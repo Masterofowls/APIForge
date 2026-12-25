@@ -12,9 +12,9 @@ it('saves the archive to a file and warns about secrets', async () => {
   renderPage(<BackupDialog onClose={() => {}} />, { 'GET /backup': () => 'archive' });
   await user.click(screen.getByRole('checkbox', { name: 'Включить значения секретов' }));
   expect(screen.getByRole('alert')).toHaveTextContent('без шифрования');
-  await user.click(screen.getByRole('button', { name: 'Скачать копию' }));
+  await user.click(screen.getByRole('button', { name: 'Сохранить копию' }));
   await waitFor(() => expect(click).toHaveBeenCalledOnce());
-  expect((click.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/^apiforge-.+\.zip$/);
+  expect((click.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/^apiforge-.+\.apiforge$/);
   expect(createObjectURL.mock.calls[0][0].size).toBeGreaterThan(0);
 });
 

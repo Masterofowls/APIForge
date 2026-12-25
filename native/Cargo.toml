@@ -1,0 +1,85 @@
+[package]
+name = "apiforge"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+
+[lib]
+name = "app"
+
+[[bin]]
+name = "apiforge"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+auto-launch = "0.6"
+base64 = "0.22"
+directories = "6"
+env_logger = { version = "0.11", default-features = false }
+futures = "0.3"
+getrandom = "0.4"
+gpui-kit = { version = "1.1", features = [
+    "tree-sitter-graphql",
+    "tree-sitter-html",
+    "tree-sitter-yaml",
+] }
+jiff = "1"
+log = "0.4"
+lsp-types = "0.97"
+raw-window-handle = "0.6"
+regex = "1"
+rust-i18n = "4.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+similar = "2"
+toml = "1"
+velopack = "=1.2.161"
+url = "2"
+ureq = { version = "3", features = ["json"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+global-hotkey = "0.11"
+image = { version = "0.25", default-features = false, features = ["png"] }
+tray-icon = "0.29"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+] }
+windows-registry = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+gpui-kit = { version = "1.1", features = ["test-support"] }
+
+[lints.clippy]
+dbg_macro = "deny"
+print_stdout = "deny"
+todo = "deny"
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

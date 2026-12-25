@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn } from '@reduxjs/toolkit/query/react';
-import { downloadBlob } from '../lib/download';
+import { saveBlob } from '../lib/download';
 import type { FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { backendConfig } from './backend';
 import type {
@@ -270,7 +270,7 @@ export const api = createApi({
         responseHandler: async (response) => {
           if (!response.ok) return response.json();
           const day = new Date().toISOString().slice(0, 10);
-          downloadBlob(await response.blob(), `apiforge-${day}.zip`);
+          saveBlob(await response.blob(), `apiforge-${day}.apiforge`);
           return null;
         },
       }),

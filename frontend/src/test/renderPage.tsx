@@ -40,7 +40,7 @@ export function renderPage(page: ReactNode, backend: Backend, path = '/', url = 
     }
     return Response.json(answer);
   });
-  void connectBackend();
+  connectBackend();
   return render(
     <Provider store={setupStore()}>
       <AppTheme>

@@ -1,0 +1,36 @@
+# The whole identity of the program lives here. The file is built into the exe.
+
+[app]
+# Used for the data folder, notifications, autostart, and the single running copy.
+# Installed copies find their data and updates by it, so it must not change.
+id = "app.apiforge.native"
+name = "APIForge"
+# Shows or hides the window from anywhere. An empty string turns it off.
+hotkey = ""
+window = [1360, 860]
+min_window = [860, 560]
+
+[updates]
+# A GitHub repository or an https:// folder with the content of `releases/`.
+# An empty string turns updates off.
+source = "https://github.com/Masterofowls/APIForge"
+
+[backend]
+# process: the app starts and stops the backend itself
+# remote:  the app connects to `url`
+mode = "process"
+url = ""
+health = "/api/health"
+start_timeout_seconds = 60
+
+# `cargo run`. Paths are relative to this folder.
+[backend.dev]
+dir = "../backend"
+program = "uv"
+args = ["run", "--no-sync", "python", "-m", "app.server"]
+
+# Release build. Paths are relative to the folder with the exe.
+[backend.release]
+dir = "backend"
+program = "backend/apiforge-backend"
+args = []

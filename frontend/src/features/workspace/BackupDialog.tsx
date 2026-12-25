@@ -101,7 +101,7 @@ export default function BackupDialog({ onClose }: { onClose: () => void }) {
         <input
           ref={fileInput}
           type="file"
-          accept=".zip"
+          accept=".apiforge,.zip"
           hidden
           aria-label={t('backup.restore')}
           onChange={(event) => void handleRestore(event)}

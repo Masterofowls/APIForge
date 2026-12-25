@@ -1,0 +1,4 @@
+# /STACK: deep element trees overflow the default 1 MB stack in debug builds.
+# crt-static: a clean Windows has no vcruntime140.dll.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "link-arg=/STACK:8000000", "-C", "target-feature=+crt-static"]

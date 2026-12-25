@@ -412,24 +412,13 @@
     "scope_all": "All projects",
     "secrets": "Include secret values",
     "secrets_warning": "Secrets will be written without encryption. Keep the archive in a safe place.",
-    "create": "Download backup",
+    "create": "Save backup",
     "restore": "Restore from file",
     "restore_text": "Projects from a backup are added to the existing ones. Nothing is replaced.",
     "restored": "Restored: {{names}}"
   },
-  "updates": {
-    "title": "Updates",
-    "check": "Check for updates",
-    "checking": "Checking for a new version…",
-    "check_failed": "Could not check for updates. Check the connection and try again.",
-    "latest": "You have the latest version: {{version}}.",
-    "available": "Version {{version}} is available. Installed: {{current}}.",
-    "restart_hint": "The app will close, update and open again. Your open tabs will be kept.",
-    "portable_hint": "This copy runs without installation. Download the new version and replace the old files with it. Your data will be kept.",
-    "install": "Update",
-    "open_page": "Open release page",
-    "downloading": "Downloading the update…",
-    "installing": "Installing the update…",
-    "install_failed": "Could not install the update. Try again or download it from the release page."
+  "import": {
+    "drop": "Drop the file to import it",
+    "unsupported": "{{name}}: this file is not supported. Use Postman and OpenAPI files (JSON, YAML) or APIForge backups."
   }
 }

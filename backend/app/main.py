@@ -25,7 +25,6 @@ from app.modules.runs.router import router as runs_router
 from app.modules.samples.router import router as samples_router
 from app.modules.workspace.router import router as workspace_router
 
-DESKTOP_ORIGINS = ["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"]
 DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 
@@ -54,7 +53,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=DESKTOP_ORIGINS + (DEV_ORIGINS if settings.dev else []),
+        allow_origins=DEV_ORIGINS if settings.dev else [],
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", TOKEN_HEADER],
     )

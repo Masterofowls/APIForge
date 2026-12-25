@@ -52,11 +52,30 @@
 
 Коллекции и окружения Postman, OpenAPI 3, Swagger 2.
 
+Файл можно перетащить в окно или открыть через Ctrl+O. После установки в Windows работает и «Открыть с помощью» для `.json` и `.yaml`, а резервная копия `.apiforge` открывается двойным щелчком.
+
+### Работа в фоне
+
+В Windows закрытое окно остаётся в трее, поэтому прогон не прерывается. Полностью выйти можно через меню значка, а отключить трей — в настройках. Ход прогона виден на значке в панели задач.
+
 ## Разработка
 
-Приложение в окне: `npm run dev` в `desktop/`. Команда сама запускает Vite и backend из `backend/.venv`.
+Окно в `native/` рисует [GPUI](https://gpui-kit.com) на Rust, логика и данные — в backend на FastAPI. Окно само запускает backend из `backend/.venv` и закрывает его вместе с собой.
 
-В браузере нужны два терминала:
+```powershell
+cd backend; uv sync
+cd ../native
+./dev.ps1 setup  # один раз: нужная версия Rust
+./dev.ps1 run
+```
+
+Подробный журнал: `$env:RUST_LOG="app=debug"`. Чтобы не трогать свои данные, задайте другую папку в `APP_DATA_ROOT`.
+
+При первом запуске программа копирует данные версии 0.2.0 и более ранних. Их файлы остаются на месте.
+
+### В браузере
+
+В `frontend/` лежит веб-интерфейс для того же backend. Нужны два терминала:
 
 ```powershell
 # backend/
@@ -74,42 +93,7 @@ npm run dev
 ## Проверки
 
 ```powershell
-cd backend; uv run ruff check; uv run ruff format --check; uv run pytest --cov
+cd native; ./dev.ps1 check; ./dev.ps1 test; ./dev.ps1 contract
+cd ../backend; uv run ruff check; uv run ruff format --check; uv run pytest --cov
 cd ../frontend; npx tsc -b; npx oxlint; npx prettier --check src; npx vitest run --coverage
-cd ../desktop/src-tauri; cargo fmt --check; cargo clippy -- -D warnings; cargo test
 ```
-
-## Установщик для Windows
-
-```powershell
-cd desktop
-npm run build:backend
-npm run build
-```
-
-## Сборка для Linux
-
-[Workflow Linux](.github/workflows/linux.yml) собирает AppImage и `.deb` для x64, устанавливает их на Ubuntu 22.04 и 24.04 и проверяет запуск. Готовые файлы лежат в артефакте `linux-packages`.
-
-Для сборки на своём компьютере нужен Linux с [пакетами для Tauri](https://v2.tauri.app/start/prerequisites/#linux):
-
-```bash
-cd desktop
-npm run build:backend
-NO_STRIP=true npm run build
-```
-
-## Обновления и выпуск релиза
-
-В приложении: «Настройки» → «Проверить обновления». Установщик Windows, AppImage и `.deb` обновляются сами, для ZIP-версии открывается страница релиза. Обновление ставится, только если его подпись совпадает с ключом `plugins.updater.pubkey` в `tauri.conf.json`.
-
-Один раз создайте ключ подписи и сохраните его копию: без него установленные программы не примут новые версии.
-
-```powershell
-cd desktop
-npx tauri signer generate -w "$HOME\.tauri\apiforge.key"
-```
-
-Содержимое `apiforge.key.pub` впишите в `pubkey`, а закрытый ключ и пароль — в секреты GitHub `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-
-Для нового релиза поменяйте `version` в `desktop/package.json` и отправьте `main`. Когда [Linux](.github/workflows/linux.yml) и [Windows](.github/workflows/windows.yml) пройдут, отправьте тег `v<версия>`: сборка релиза возьмёт кэш, сохранённый в `main`. [Workflow Release](.github/workflows/release.yml) проверит ключ подписи, соберёт файлы и создаст черновик. Пользователи увидят обновление после его публикации.

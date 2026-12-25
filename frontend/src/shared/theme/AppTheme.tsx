@@ -12,6 +12,13 @@ import { navigationCustomizations } from './customizations/navigation';
 import { surfacesCustomizations } from './customizations/surfaces';
 import { colorSchemes, shadows, shape, typography } from './themePrimitives';
 
+// Labels of controls are not text to copy, and links are not pictures to drag.
+const controlStyles = {
+  'button, label, nav, header, th, [role="button"], [role="tab"], [role="menuitem"], [role="option"]':
+    { userSelect: 'none' },
+  'a, img': { WebkitUserDrag: 'none' },
+};
+
 const motionStyles = {
   // Only the page fades: the frame around it stays the same.
   '::view-transition-old(root)': { display: 'none' },
@@ -58,7 +65,7 @@ export default function AppTheme({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider theme={theme} defaultMode="system" disableTransitionOnChange>
       <CssBaseline enableColorScheme />
-      <GlobalStyles styles={motionStyles} />
+      <GlobalStyles styles={[controlStyles, motionStyles]} />
       {children}
     </ThemeProvider>
   );

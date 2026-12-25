@@ -1,8 +1,9 @@
-export function downloadBlob(blob: Blob, fileName: string): void {
+export function saveBlob(blob: Blob, fileName: string): void {
+  const name = fileName.replace(/[\\/:*?"<>|]/g, '_');
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = fileName.replace(/[\\/:*?"<>|]/g, '_');
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

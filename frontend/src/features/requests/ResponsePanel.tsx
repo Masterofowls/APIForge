@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { useFilterResponseMutation } from '../../shared/api/api';
 import { describeError, errorText } from '../../shared/api/errors';
 import type { ExecutionResult } from '../../shared/api/types';
-import { bytesFromBase64, downloadBlob } from '../../shared/lib/download';
+import { bytesFromBase64, saveBlob } from '../../shared/lib/download';
 import { formatDuration, formatSize } from '../../shared/lib/format';
 import { formatJson } from '../../shared/lib/json';
 import { monoFamily } from '../../shared/theme/themePrimitives';
@@ -128,7 +128,7 @@ function ResponseView(props: ResponseViewProps) {
   function handleDownload() {
     const content = isText ? result.body : bytesFromBase64(result.body);
     const extension = formatted ? 'json' : isText ? 'txt' : (type.split('/')[1] ?? 'bin');
-    downloadBlob(new Blob([content], { type }), `response.${extension.replace(/\W.*/, '')}`);
+    saveBlob(new Blob([content], { type }), `response.${extension.replace(/\W.*/, '')}`);
   }
 
   const labels: Record<ResponseSection, string> = {

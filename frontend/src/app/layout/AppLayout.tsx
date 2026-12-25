@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import EnvironmentSelect from '../../features/environments/EnvironmentSelect';
+import FileDrop from '../../features/workspace/FileDrop';
 import { useProject } from '../../features/workspace/useProject';
 import Navigation from './Navigation';
 import ProjectMenu from './ProjectMenu';
@@ -75,6 +76,7 @@ export default function AppLayout() {
           <Outlet key={project.id} />
         </Box>
       </Box>
+      <FileDrop />
     </Stack>
   );
 }
