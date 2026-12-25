@@ -42,17 +42,19 @@ function Get-Vpk {
         ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
     $major = 10, 9, 8 | Where-Object { $_ -in $majors } | Select-Object -First 1
     if (-not $major) { throw 'Install the .NET Runtime 8, 9, or 10: https://dotnet.microsoft.com/download' }
-    if (-not (Test-Path $folder)) {
+    $program = Join-Path $folder "tools/net$major.0/any/vpk.dll"
+    # The folder alone proves nothing: the cache on GitHub keeps folders without their files.
+    if (-not (Test-Path $program)) {
         $package = "$folder.zip"
         New-Item -ItemType Directory -Force target | Out-Null
         Write-Host "Downloading vpk $vpkVersion (140 MB)"
         $ProgressPreference = 'SilentlyContinue'
         Invoke-WebRequest "https://github.com/velopack/velopack/releases/download/$vpkVersion/vpk.$vpkVersion.nupkg" -OutFile $package
         if ((Get-FileHash $package).Hash -ne $vpkHash) { throw "$package has a wrong checksum" }
-        Expand-Archive $package $folder
+        Expand-Archive $package $folder -Force
         Remove-Item $package
     }
-    Join-Path $folder "tools/net$major.0/any/vpk.dll"
+    $program
 }
 
 # Puts the program and its backend into dist/<name>-<version>.
