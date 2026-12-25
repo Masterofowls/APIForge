@@ -86,3 +86,15 @@ cd desktop
 npm run build:backend
 npm run build
 ```
+
+## Сборка для Linux
+
+[Workflow Linux](.github/workflows/linux.yml) собирает AppImage и `.deb` для x64, устанавливает их на Ubuntu 22.04 и 24.04 и проверяет запуск. Готовые файлы лежат в артефакте `linux-packages`.
+
+Для сборки на своём компьютере нужен Linux с [пакетами для Tauri](https://v2.tauri.app/start/prerequisites/#linux):
+
+```bash
+cd desktop
+npm run build:backend
+NO_STRIP=true npm run build
+```
