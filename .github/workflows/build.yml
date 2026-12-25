@@ -87,7 +87,8 @@ jobs:
         run: |
           mkdir out
           find desktop/target/release/bundle -type f \( -name '*-setup.exe*' -o -name '*.msi*' \
-            -o -name '*.deb*' -o -name '*.rpm*' -o -name '*.AppImage*' \) -exec cp {} out/ \;
+            -o -name '*.deb*' -o -name '*.rpm*' -o -name '*.AppImage*' \) ! -name 'linuxdeploy*' \
+            -exec cp {} out/ \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.name }}
@@ -119,7 +120,9 @@ jobs:
         run: |
           if [[ '${{ matrix.package }}' == deb ]]; then
             sudo apt-get install -y ./packages/*.deb
-            app=$(dpkg-deb -c packages/*.deb | grep -oE '/usr/bin/[^/]+$' | head -n 1)
+            # The paths inside the archive vary, the installed ones are absolute.
+            package=$(dpkg-deb -f packages/*.deb Package)
+            app=$(dpkg -L "$package" | grep -E '^/usr/bin/[^/]+$' | head -n 1)
           else
             chmod +x packages/*.AppImage
             app=$(realpath packages/*.AppImage)
