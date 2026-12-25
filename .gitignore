@@ -1,0 +1,37 @@
+# Private environment files
+.env
+.env.local
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Dependencies, local agent state, and caches
+node_modules/
+.venv/
+.copilot/
+.cursor/
+.claude/
+.cache/
+.mcp-server/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Build output and reports
+backend/build/
+backend/dist/
+frontend/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+coverage/
+.coverage
+*.tsbuildinfo
+
+# Local data
+backend/.data/
+*.db
+*.db-*
+*.log
+/docs
+/.claude

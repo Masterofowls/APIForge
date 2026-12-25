@@ -1,0 +1,23 @@
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="APIFORGE_")
+
+    token: str = Field(min_length=16, repr=False)
+    data_dir: Path
+    port: int = Field(default=0, ge=0, le=65535)
+    watch_stdin: bool = False
+    dev: bool = False
+    database_url: str | None = Field(default=None, repr=False)
+
+    @property
+    def resolved_database_url(self) -> str:
+        return self.database_url or f"sqlite:///{(self.data_dir / 'apiforge.db').as_posix()}"
+
+    @property
+    def files_dir(self) -> Path:
+        return self.data_dir / "files"
