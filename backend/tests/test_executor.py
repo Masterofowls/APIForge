@@ -40,6 +40,8 @@ def test_scheme_is_optional(echo_url):
     ("auth", "header", "value"),
     [
         ({"type": "bearer", "token": "{{t}}"}, "authorization", "Bearer abc"),
+        ({"type": "bearer", "token": " {{t}}\n"}, "authorization", "Bearer abc"),
+        ({"type": "bearer", "token": ""}, "authorization", "Bearer"),
         (
             {"type": "basic", "username": "u", "password": "п"},
             "authorization",

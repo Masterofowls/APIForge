@@ -1,6 +1,67 @@
-# APIForge
+<h1>
+  <img src=".github/readme/cover.webp" width="100%" alt="APIForge. Отправляйте HTTP-запросы, проверяйте ответы и храните коллекции у себя на компьютере">
+</h1>
 
-Приложение для отправки и проверки HTTP-запросов: коллекции, окружения с секретами, проверки ответа без кода, прогоны коллекций с отчётом, история и сравнение ответов, GraphQL, импорт из cURL, OpenAPI и Postman, резервные копии
+<p align="center">
+  <a href="https://github.com/Masterofowls/APIForge/releases/latest"><b>Скачать для Windows</b></a>
+  &nbsp;&nbsp; <a href="#что-умеет">Что умеет</a>
+  &nbsp;&nbsp; <a href="#разработка">Разработка</a>
+</p>
+
+![Импорт OpenAPI по ссылке, отправка запроса, сравнение двух ответов и запрос GraphQL с подсказками](.github/readme/demo.gif)
+
+## Установка
+
+В [последнем релизе](https://github.com/Masterofowls/APIForge/releases/latest) два файла для Windows x64:
+
+- `APIForge_0.1.0_x64-setup.exe` ставит программу для текущего пользователя, права администратора не нужны.
+- `APIForge_0.1.0_x64-portable.zip` работает без установки: распакуйте архив целиком и запустите `apiforge.exe`.
+
+Файлы не подписаны, поэтому Windows может показать предупреждение SmartScreen. Для окна нужен WebView2, в Windows 11 он уже есть. Данные обеих версий лежат в `%APPDATA%\app.apiforge.desktop`.
+
+## Что умеет
+
+### Запросы
+
+Параметры, переменные пути `/orders/:id`, заголовки, авторизация запроса или всей коллекции. Тело: JSON, GraphQL с загрузкой схемы, XML, YAML, форма и файлы. Переменные `{{base_url}}` берутся из окружения, секреты скрыты.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/request-dark.webp">
+  <img src=".github/readme/request-light.webp" width="100%" alt="Запрос с переменной пути и ответ сервера в JSON">
+</picture>
+
+### Код и cURL
+
+Команду cURL можно вставить прямо в поле адреса. Обратно запрос превращается в cURL, PowerShell, Python или JavaScript.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/preview-dark.webp">
+  <img src=".github/readme/preview-light.webp" width="100%" alt="Предпросмотр запроса в виде кода на Python со скрытым секретом">
+</picture>
+
+### Сравнение ответов
+
+Два ответа из истории рядом: статус, время, заголовки и построчная разница тела.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/compare-dark.webp">
+  <img src=".github/readme/compare-light.webp" width="100%" alt="Сравнение двух ответов, отличается статус заказа">
+</picture>
+
+### Проверки и прогоны
+
+Проверки статуса, времени, заголовков и полей JSON настраиваются без кода. Прогон отправляет всю коллекцию по порядку и сохраняет отчёт.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/run-dark.webp">
+  <img src=".github/readme/run-light.webp" width="100%" alt="Отчёт прогона коллекции, все четыре запроса успешны">
+</picture>
+
+### Импорт и резервные копии
+
+Коллекции и окружения Postman, OpenAPI 3, Swagger 2. Все проекты сохраняются в один архив ZIP. Интерфейс на русском и английском, темы светлая и тёмная.
+
+## Устройство
 
 | Папка    | Что внутри                                                                  |
 | ------------- | ------------------------------------------------------------------------------------ |

@@ -134,7 +134,9 @@ def prepare(
 
     match auth.type:
         case "bearer":
-            prepared.set_header("Authorization", f"Bearer {resolve(auth.token)}")
+            # An empty token would leave a trailing space, which HTTP does not allow. The server
+            # answers such a request itself, usually with 401.
+            prepared.set_header("Authorization", f"Bearer {resolve(auth.token).strip()}".strip())
         case "basic":
             credentials = f"{resolve(auth.username)}:{resolve(auth.password)}"
             encoded = base64.b64encode(credentials.encode()).decode()

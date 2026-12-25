@@ -145,7 +145,6 @@ function ResponseView(props: ResponseViewProps) {
         sx={{
           flexWrap: 'wrap',
           alignItems: 'stretch',
-          columnGap: 3,
         }}
       >
         <Box
@@ -403,7 +402,7 @@ function JsonFilter({ body, onResult }: FilterProps) {
 
 function Metric({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <Stack direction="row" sx={{ gap: 0.75, alignItems: 'center', py: 1 }}>
+    <Stack direction="row" sx={{ gap: 0.75, alignItems: 'center', py: 1, pl: 2, pr: 1 }}>
       <Box component="span" sx={{ color: 'text.secondary' }}>
         {label}
       </Box>
