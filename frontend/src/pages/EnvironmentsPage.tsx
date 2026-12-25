@@ -16,7 +16,8 @@ import {
 } from '../shared/api/api';
 import type { Environment } from '../shared/api/types';
 import ConfirmDialog from '../shared/ui/ConfirmDialog';
-import EmptyState from '../shared/ui/EmptyState';
+import picture from '../assets/banners/request-dark.webp';
+import Banner from '../shared/ui/Banner';
 import NameDialog from '../shared/ui/NameDialog';
 import Page from '../shared/ui/Page';
 import QueryGate from '../shared/ui/QueryGate';
@@ -61,9 +62,13 @@ export default function EnvironmentsPage() {
           const open = environments.find((item) => item.id === openId) ?? environments[0];
           if (!open) {
             return (
-              <EmptyState title={t('environments.empty_title')} text={t('environments.empty_text')}>
+              <Banner
+                title={t('environments.empty_title')}
+                text={t('environments.empty_text')}
+                image={picture}
+              >
                 {createButton}
-              </EmptyState>
+              </Banner>
             );
           }
           return (

@@ -7,8 +7,27 @@ from app.engine.spec import Auth, RequestSpec
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
-Color = Literal["orange", "red", "green", "teal", "blue", "purple"]
-Icon = Literal["folder", "cart", "user", "lock", "bolt", "database", "cloud", "star"]
+Color = Literal["orange", "red", "green", "teal", "blue", "purple", "yellow", "pink", "gray"]
+Icon = Literal[
+    "folder",
+    "cart",
+    "user",
+    "lock",
+    "bolt",
+    "database",
+    "cloud",
+    "star",
+    "code",
+    "globe",
+    "key",
+    "rocket",
+    "heart",
+    "flag",
+    "mail",
+    "card",
+    "chart",
+    "bug",
+]
 
 
 def _own_auth(auth: Auth) -> Auth:

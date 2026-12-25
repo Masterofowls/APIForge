@@ -6,7 +6,17 @@ type Props = { title: string; text?: string; children?: ReactNode };
 
 export default function EmptyState({ title, text, children }: Props) {
   return (
-    <Stack sx={{ py: 3, gap: 1.5, alignItems: 'flex-start', maxWidth: 520 }}>
+    <Stack
+      sx={{
+        py: 4,
+        px: 2,
+        gap: 1.5,
+        alignItems: 'center',
+        textAlign: 'center',
+        maxWidth: 520,
+        mx: 'auto',
+      }}
+    >
       <Typography component="h2" variant="h6">
         {title}
       </Typography>

@@ -11,7 +11,8 @@ import RunsTable from '../features/runs/RunsTable';
 import SampleRunButton from '../features/runs/SampleRunButton';
 import { useProject } from '../features/workspace/useProject';
 import { useGetCollectionsQuery, useGetRunsQuery, useStartRunMutation } from '../shared/api/api';
-import EmptyState from '../shared/ui/EmptyState';
+import picture from '../assets/banners/run-dark.webp';
+import Banner from '../shared/ui/Banner';
 import Page from '../shared/ui/Page';
 import Pager, { PAGE_SIZE } from '../shared/ui/Pager';
 import QueryGate from '../shared/ui/QueryGate';
@@ -87,7 +88,7 @@ export default function RunsPage() {
       <QueryGate query={runs}>
         {({ items, total }) =>
           total === 0 ? (
-            <EmptyState title={t('runs.empty_title')} text={t('runs.empty_text')} />
+            <Banner title={t('runs.empty_title')} text={t('runs.empty_text')} image={picture} />
           ) : (
             <>
               <RunsTable runs={items} />

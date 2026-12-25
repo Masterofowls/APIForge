@@ -3,6 +3,7 @@ import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import { showSystemMenu } from './systemMenu';
 
 export type MenuAction = { label: string; onSelect: () => void; disabled?: boolean };
 type Props = { label: string; actions: MenuAction[]; icon?: ReactNode };
@@ -20,7 +21,12 @@ export default function ActionsMenu({ label, actions, icon }: Props) {
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         aria-controls={anchor ? id : undefined}
-        onClick={(event) => setAnchor(event.currentTarget)}
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          if (!showSystemMenu(actions, { x: box.left, y: box.bottom })) {
+            setAnchor(event.currentTarget);
+          }
+        }}
         sx={{ width: 28, height: 28 }}
       >
         {icon ?? <MoreVertRoundedIcon sx={{ fontSize: 18 }} />}

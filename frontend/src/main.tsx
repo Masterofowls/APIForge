@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
-import '@fontsource-variable/golos-text';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/onest';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { RouterProvider } from 'react-router';
+import { MotionConfig } from 'motion/react';
+import WindowControls from './app/layout/WindowControls';
 import BackendGate from './app/BackendGate';
 import { loadWorkspace } from './app/persistence';
 import { preloadPages, router } from './app/router';
@@ -23,12 +25,15 @@ preloadPages();
 createRoot(root).render(
   <StrictMode>
     <Provider store={store}>
-      <AppTheme>
-        <BackendGate>
-          <RouterProvider router={router} />
-        </BackendGate>
-        <NoticeBar />
-      </AppTheme>
+      <MotionConfig reducedMotion="user">
+        <AppTheme>
+          <BackendGate>
+            <RouterProvider router={router} />
+          </BackendGate>
+          <NoticeBar />
+          <WindowControls />
+        </AppTheme>
+      </MotionConfig>
     </Provider>
   </StrictMode>,
 );

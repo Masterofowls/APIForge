@@ -23,7 +23,7 @@
 
 ### Код и cURL
 
-Команду cURL можно вставить прямо в поле адреса. Обратно запрос превращается в cURL, PowerShell, Python или JavaScript.
+Команду cURL можно вставить прямо в поле адреса. 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/preview-dark.webp">
@@ -32,8 +32,6 @@
 
 ### Сравнение ответов
 
-Два ответа из истории рядом: статус, время, заголовки и построчная разница тела.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/compare-dark.webp">
   <img src=".github/readme/compare-light.webp" width="100%" alt="Сравнение двух ответов, отличается статус заказа">
@@ -41,7 +39,6 @@
 
 ### Проверки и прогоны
 
-Проверки статуса, времени, заголовков и полей JSON настраиваются без кода. Прогон отправляет всю коллекцию по порядку и сохраняет отчёт.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/run-dark.webp">
@@ -52,26 +49,19 @@
 
 Коллекции и окружения Postman, OpenAPI 3, Swagger 2.
 
-Файл можно перетащить в окно или открыть через Ctrl+O. После установки в Windows работает и «Открыть с помощью» для `.json` и `.yaml`, а резервная копия `.apiforge` открывается двойным щелчком.
-
-### Работа в фоне
-
-В Windows закрытое окно остаётся в трее, поэтому прогон не прерывается. Полностью выйти можно через меню значка, а отключить трей — в настройках. Ход прогона виден на значке в панели задач.
-
 ## Разработка
 
-Окно в `native/` рисует [GPUI](https://gpui-kit.com) на Rust, логика и данные — в backend на FastAPI. Окно само запускает backend из `backend/.venv` и закрывает его вместе с собой.
+Оболочка на [Tauri 2](https://tauri.app) в `desktop/`, интерфейс на React в `frontend/`, логика и данные в backend на FastAPI. Всё о программе (имя, версия, окно, обновления) задано в `app.toml`.
 
 ```powershell
-cd backend; uv sync
-cd ../native
-./dev.ps1 setup  # один раз: нужная версия Rust
-./dev.ps1 run
+npm run setup  # один раз: зависимости оболочки, интерфейса и backend
+npm run dev    # окно с интерфейсом и backend из исходников
+npm run build  # установщики в desktop/target/release/bundle
 ```
 
-Подробный журнал: `$env:RUST_LOG="app=debug"`. Чтобы не трогать свои данные, задайте другую папку в `APP_DATA_ROOT`.
+Нужны Node 24, Rust и [uv](https://docs.astral.sh/uv/). Журналы открываются из папки данных программы, `%APPDATA%\app.apiforge.desktop`.
 
-При первом запуске программа копирует данные версии 0.2.0 и более ранних. Их файлы остаются на месте.
+При первом запуске программа забирает данные версии 0.3.0. Их файлы остаются на месте, а прежняя база версии 0.2.0 сохраняется рядом как `apiforge-before-0.4.db`.
 
 ### В браузере
 
@@ -93,7 +83,6 @@ npm run dev
 ## Проверки
 
 ```powershell
-cd native; ./dev.ps1 check; ./dev.ps1 test; ./dev.ps1 contract
-cd ../backend; uv run ruff check; uv run ruff format --check; uv run pytest --cov
-cd ../frontend; npx tsc -b; npx oxlint; npx prettier --check src; npx vitest run --coverage
+npm run check  # оболочка, интерфейс и backend
+npm run size   # размеры после сборки
 ```

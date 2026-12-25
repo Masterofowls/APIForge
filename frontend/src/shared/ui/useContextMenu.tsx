@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import type { MenuAction } from './ActionsMenu';
+import { showSystemMenu } from './systemMenu';
 
 type State = { left: number; top: number; label: string; actions: MenuAction[] };
 
@@ -16,9 +17,13 @@ export function useContextMenu() {
     // The keyboard gives no pointer position.
     const box = event.currentTarget.getBoundingClientRect();
     const byKeyboard = event.clientX === 0 && event.clientY === 0;
+    const left = byKeyboard ? box.left + 24 : event.clientX;
+    const top = byKeyboard ? box.bottom : event.clientY;
+    // Without a position the system opens it under the pointer.
+    if (showSystemMenu(actions, byKeyboard ? { x: left, y: top } : undefined)) return;
     setState({
-      left: byKeyboard ? box.left + 24 : event.clientX,
-      top: byKeyboard ? box.bottom : event.clientY,
+      left,
+      top,
       label,
       actions,
     });

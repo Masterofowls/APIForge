@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.config import Settings
-from app.core.errors import register_error_handlers
+from app.core.errors import AppError, register_error_handlers
 from app.core.security import TOKEN_HEADER, require_token
 from app.database.session import (
     create_database_engine,
@@ -18,6 +18,8 @@ from app.modules.dashboard.router import router as dashboard_router
 from app.modules.environments.router import router as environments_router
 from app.modules.execution.router import router as execution_router
 from app.modules.files.router import router as files_router
+from app.modules.github.router import router as github_router
+from app.modules.github.tokens import KeyringTokens
 from app.modules.importing.router import router as importing_router
 from app.modules.postman.router import router as postman_router
 from app.modules.runs.manager import RunManager
@@ -50,10 +52,15 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.settings = settings
     app.state.session_factory = session_factory
     app.state.runs = runs
+    app.state.github_tokens = KeyringTokens(str(settings.data_dir.resolve()))
+    app.state.github_login = None
+    app.state.github_transport = None
+    # Set by app.server: asks the process to end.
+    app.state.stop = None
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=DEV_ORIGINS if settings.dev else [],
+        allow_origins=settings.allowed_origins + (DEV_ORIGINS if settings.dev else []),
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", TOKEN_HEADER],
     )
@@ -65,6 +72,13 @@ def create_app(settings: Settings) -> FastAPI:
         return {"status": "ok"}
 
     api = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
+
+    @api.post("/shutdown", status_code=202)
+    def shutdown() -> None:
+        if app.state.stop is None:
+            raise AppError(409, "not_managed", "This server is stopped by its owner")
+        app.state.stop()
+
     for router in (
         workspace_router,
         environments_router,
@@ -76,6 +90,7 @@ def create_app(settings: Settings) -> FastAPI:
         samples_router,
         importing_router,
         backup_router,
+        github_router,
     ):
         api.include_router(router)
     app.include_router(api)

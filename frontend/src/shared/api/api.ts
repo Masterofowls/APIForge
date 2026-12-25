@@ -7,8 +7,15 @@ import type {
   Dashboard,
   Environment,
   ExecutionResult,
+  Gist,
+  GitHubAccount,
+  GitHubCode,
+  GitHubPoll,
+  Repositories,
+  RepositoryFiles,
   HistoryDetail,
   HistoryItem,
+  ImportPreview,
   ImportResult,
   Page,
   Preview,
@@ -44,7 +51,17 @@ type CollectionChanges = Partial<Pick<Collection, 'name' | 'auth' | 'color' | 'i
 
 export const api = createApi({
   baseQuery,
-  tagTypes: ['Project', 'Collection', 'Request', 'Environment', 'History', 'Run', 'Dashboard'],
+  tagTypes: [
+    'Project',
+    'Collection',
+    'Request',
+    'Environment',
+    'History',
+    'Run',
+    'Dashboard',
+    'GitHub',
+    'Gist',
+  ],
   endpoints: (build) => ({
     getProjects: build.query<Project[], void>({
       query: () => '/projects',
@@ -283,6 +300,53 @@ export const api = createApi({
       },
       invalidatesTags: ['Project'],
     }),
+    getGitHubAccount: build.query<GitHubAccount, void>({
+      query: () => '/github/account',
+      providesTags: ['GitHub'],
+    }),
+    startGitHubLogin: build.mutation<GitHubCode, void>({
+      query: () => ({ url: '/github/login', method: 'POST' }),
+    }),
+    pollGitHubLogin: build.mutation<GitHubPoll, void>({
+      query: () => ({ url: '/github/login/poll', method: 'POST' }),
+      invalidatesTags: (result) => (result?.state === 'connected' ? ['GitHub', 'Gist'] : []),
+    }),
+    signOutGitHub: build.mutation<void, void>({
+      query: () => ({ url: '/github/login', method: 'DELETE' }),
+      invalidatesTags: ['GitHub', 'Gist'],
+    }),
+    getGist: build.query<Gist, void>({ query: () => '/github/gist', providesTags: ['Gist'] }),
+    saveGist: build.mutation<Gist, void>({
+      query: () => ({ url: '/github/gist', method: 'POST' }),
+      invalidatesTags: ['Gist'],
+    }),
+    restoreGist: build.mutation<Project[], void>({
+      query: () => ({ url: '/github/gist/restore', method: 'POST' }),
+      invalidatesTags: ['Project'],
+    }),
+    getRepositories: build.query<Repositories, number>({
+      query: (page) => `/github/repositories?page=${page}`,
+      providesTags: ['GitHub'],
+    }),
+    getRepositoryFiles: build.query<RepositoryFiles, string>({
+      query: (repository) => `/github/repositories/${repository}/files`,
+    }),
+    readRepositoryFile: build.mutation<{ content: string }, { repository: string; path: string }>({
+      query: ({ repository, path }) => ({
+        url: `/github/repositories/${repository}/file`,
+        params: { path },
+      }),
+    }),
+    previewImport: build.mutation<
+      ImportPreview,
+      { projectId: string; content?: string; url?: string }
+    >({
+      query: ({ projectId, ...body }) => ({
+        url: `/projects/${projectId}/import/preview`,
+        method: 'POST',
+        body,
+      }),
+    }),
     importDocument: build.mutation<
       ImportResult,
       { projectId: string; content?: string; url?: string }
@@ -345,6 +409,17 @@ export const {
   useDeleteRunMutation,
   useGetDashboardQuery,
   useImportDocumentMutation,
+  usePreviewImportMutation,
+  useGetGitHubAccountQuery,
+  useStartGitHubLoginMutation,
+  usePollGitHubLoginMutation,
+  useSignOutGitHubMutation,
+  useGetGistQuery,
+  useSaveGistMutation,
+  useRestoreGistMutation,
+  useGetRepositoriesQuery,
+  useGetRepositoryFilesQuery,
+  useReadRepositoryFileMutation,
   useCreateBackupMutation,
   useRestoreBackupMutation,
   usePrepareSamplesMutation,

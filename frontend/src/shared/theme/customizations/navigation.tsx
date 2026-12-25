@@ -9,7 +9,7 @@ import { menuItemClasses } from '@mui/material/MenuItem';
 import { selectClasses } from '@mui/material/Select';
 import { tabClasses } from '@mui/material/Tab';
 import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded';
-import { gray, brand } from '../themePrimitives';
+import { gray } from '../themePrimitives';
 
 export const navigationCustomizations: Components<Theme> = {
   MuiMenuItem: {
@@ -136,7 +136,7 @@ export const navigationCustomizations: Components<Theme> = {
           width: 0,
         },
         '&:focus-visible': {
-          outline: `3px solid ${alpha(brand[500], 0.5)}`,
+          outline: `3px solid color-mix(in srgb, var(--accent-fill) 50%, transparent)`,
           outlineOffset: '4px',
           borderRadius: '2px',
         },

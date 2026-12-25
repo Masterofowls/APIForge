@@ -5,6 +5,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Stack from '@mui/material/Stack';
 import { useTranslation } from 'react-i18next';
 import { errorText } from '../api/errors';
+import { lateSx } from './motion';
 
 type Props<T> = {
   query: { data?: T; error?: unknown; refetch: () => unknown };
@@ -26,7 +27,8 @@ export default function QueryGate<T>({ query, children }: Props<T>) {
     );
   }
   return (
-    <Stack sx={{ py: 6, alignItems: 'center' }}>
+    // A quick answer must not flash a spinner.
+    <Stack sx={[{ py: 6, alignItems: 'center' }, lateSx]}>
       <CircularProgress size={28} aria-label={t('common.loading')} />
     </Stack>
   );

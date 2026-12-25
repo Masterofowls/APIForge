@@ -155,3 +155,20 @@ def test_import_by_link_reports_failures(client, project, echo_url):
     answer = client.post(path, json={"url": echo_url}).json()
     assert answer["error"]["code"] == "unsupported_import"
     assert client.post(path, json={}).status_code == 422
+
+
+def test_preview_lists_requests_without_importing(client, project):
+    content = """
+openapi: 3.0.0
+info: {title: Shop, version: "1"}
+paths:
+  /orders:
+    get: {summary: List orders, responses: {}}
+"""
+    url = f"/api/projects/{project}/import/preview"
+    preview = client.post(url, json={"content": content}).json()
+    assert preview["kind"] == "collection"
+    assert preview["name"] == "Shop"
+    assert [item["method"] for item in preview["requests"]] == ["GET"]
+    assert client.get(f"/api/projects/{project}/collections").json() == []
+    assert client.post(url, json={"content": "plain text"}).status_code == 422

@@ -15,7 +15,8 @@ import { useProject } from '../features/workspace/useProject';
 import { useGetDashboardQuery } from '../shared/api/api';
 import type { Dashboard } from '../shared/api/types';
 import { formatDay, formatDuration, formatNumber, formatPercent } from '../shared/lib/format';
-import EmptyState from '../shared/ui/EmptyState';
+import picture from '../assets/banners/preview-dark.webp';
+import Banner from '../shared/ui/Banner';
 import Page from '../shared/ui/Page';
 import { brand } from '../shared/theme/themePrimitives';
 import QueryGate from '../shared/ui/QueryGate';
@@ -29,15 +30,19 @@ export default function DashboardPage() {
       <QueryGate query={query}>
         {(data) =>
           data.requests === 0 && data.recent_runs.length === 0 ? (
-            <EmptyState title={t('dashboard.empty_title')} text={t('dashboard.empty_text')}>
-              <Typography sx={{ color: 'text.secondary' }}>{t('samples.hint')}</Typography>
+            <Banner
+              title={t('dashboard.empty_title')}
+              text={t('dashboard.empty_text')}
+              image={picture}
+            >
+              <Typography variant="body2">{t('samples.hint')}</Typography>
               <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
                 <Button variant="contained" component={RouterLink} to="/requests">
                   {t('dashboard.to_requests')}
                 </Button>
                 <SampleRunButton />
               </Stack>
-            </EmptyState>
+            </Banner>
           ) : (
             <Overview data={data} />
           )

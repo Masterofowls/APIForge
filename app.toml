@@ -1,0 +1,90 @@
+# The whole identity of the program lives here. Paths start from this folder.
+
+# Desktop functions compiled into the program.
+features = [
+  "tray",
+  "terminal",
+  "autostart",
+  "notification",
+  "updater",
+  "files",
+]
+
+[app]
+# Used for the data folder, the installer, notifications, and the single running copy.
+# Version 0.2 had the same identifier, so its copies update themselves to this one.
+id = "app.apiforge.desktop"
+name = "APIForge"
+version = "0.4.0"
+# Version 0.2 took it from the identifier. The installer finds that copy by it.
+publisher = "apiforge"
+binary = "apiforge"
+description = "API requests, environments and automatic checks"
+category = "DeveloperTool"
+icons = "desktop/icons"
+
+[window]
+size = [1360, 860]
+min_size = [480, 520]
+style = "auto"
+# The system material behind the header and the navigation, Windows 11 only.
+material = "mica"
+shortcut = ""
+close_to_tray = true
+# A run and its progress on the taskbar go on while the window is hidden.
+in_tray = "keep"
+# The page imports dropped files itself.
+drop = "page"
+# The header of the page is the title bar. Linux keeps the one of the system.
+title_bar = "custom"
+
+[frontend]
+mode = "static"
+dist = "frontend/dist"
+dev_url = "http://127.0.0.1:5173"
+dev = { dir = "frontend", run = "npm run dev" }
+build = { dir = "frontend", run = "npm run build" }
+
+[backend]
+mode = "process"
+url = ""
+health = "/api/health"
+events = ""
+shutdown = "/api/shutdown"
+actions = ""
+start_timeout_seconds = 60
+
+[backend.dev]
+dir = "backend"
+program = "uv"
+args = ["run", "--no-sync", "python", "-m", "app.server"]
+
+[backend.build]
+dir = "backend"
+run = "uv run pyinstaller apiforge-backend.spec --noconfirm"
+
+[backend.release]
+bundle = "backend/dist/apiforge-backend"
+program = "apiforge-backend"
+args = []
+
+[updates]
+endpoint = "https://github.com/Masterofowls/APIForge/releases/latest/download/latest.json"
+# The private key is in the repository secrets, the same one that signed 0.2.
+pubkey = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI5NTI0MzU2MjBGQjgwMkMKUldRc2dQc2dWa05TS1hCRmk3b1JLZGhqZnhTL3VxWmowdXlxS0lmMGV0MjAzZ2c0enIxQkJMQTYK"
+
+[integration]
+url_schemes = []
+# Only the own type: "Open with" for .json and .yaml would take them over.
+file_associations = [{ ext = ["apiforge"], name = "APIForge backup", mime = "application/x-apiforge-backup" }]
+
+[security]
+connect = []
+images = []
+# The components and the code editor add their styles while the page runs.
+inline_styles = true
+permissions = []
+
+[limits]
+installer_mb = 60
+page_script_kb = 3000

@@ -10,8 +10,10 @@ from app.modules.importing.curl import parse_curl
 from app.modules.importing.service import (
     MAX_DOCUMENT,
     ImportOut,
+    PreviewOut,
     download,
     import_document,
+    preview_document,
     read_document,
 )
 from app.modules.workspace.schemas import InputModel
@@ -49,6 +51,14 @@ def import_file(project_id: str, data: ImportInput, session: SessionDep) -> Impo
     session.rollback()
     content = data.content if data.content is not None else download(data.url or "")
     return import_document(session, project_id, read_document(content), data.url or "")
+
+
+@router.post("/projects/{project_id}/import/preview")
+def preview_file(project_id: str, data: ImportInput, session: SessionDep) -> PreviewOut:
+    get_or_404(session, Project, project_id)
+    session.rollback()
+    content = data.content if data.content is not None else download(data.url or "")
+    return preview_document(read_document(content), data.url or "")
 
 
 @router.post("/curl/parse")

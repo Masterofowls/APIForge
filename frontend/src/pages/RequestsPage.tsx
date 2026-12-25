@@ -36,12 +36,15 @@ import { useUpdateRequestMutation } from '../shared/api/api';
 import type { MenuAction } from '../shared/ui/ActionsMenu';
 import ConfirmDialog from '../shared/ui/ConfirmDialog';
 import EmptyState from '../shared/ui/EmptyState';
+import { appearSx } from '../shared/ui/motion';
 import { panelSx } from '../shared/ui/panel';
 import SplitView from '../shared/ui/SplitView';
 import { visuallyHidden } from '../shared/ui/tones';
 import { useNotify } from '../shared/ui/useNotify';
 
 const LAYOUT_KEY = 'apiforge.response-below';
+
+const fillSx = { height: '100%', display: 'grid', minHeight: 0 };
 
 export default function RequestsPage() {
   const { t } = useTranslation();
@@ -165,12 +168,30 @@ export default function RequestsPage() {
 
   const unsaved = closing?.filter(isDirty) ?? [];
 
-  const latest = useRef({ handleSend, handleSave, openLink });
+  function newTab() {
+    dispatch(draftCreated(project.id));
+  }
+
+  function closeActive() {
+    if (active) requestClose([active]);
+  }
+
+  function stepTab(step: number) {
+    if (tabs.length < 2 || !active) return;
+    const index = tabs.findIndex((tab) => tab.id === active.id);
+    const next = tabs[(index + step + tabs.length) % tabs.length];
+    dispatch(tabActivated({ projectId: project.id, tabId: next.id }));
+  }
+
+  const actions = { handleSend, handleSave, openLink, newTab, closeActive, stepTab };
+  const latest = useRef(actions);
   useEffect(() => {
-    latest.current = { handleSend, handleSave, openLink };
+    latest.current = actions;
   });
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
+      // Keys typed into the terminal belong to the shell.
+      if ((event.target as Element).closest?.('.xterm')) return;
       if (!(event.ctrlKey || event.metaKey)) return;
       const insideDialog = document.querySelector('[role="dialog"]') !== null;
       if (event.key === 'Enter' && !insideDialog) {
@@ -180,6 +201,13 @@ export default function RequestsPage() {
       } else if (event.code === 'KeyS') {
         event.preventDefault();
         if (!insideDialog) void latest.current.handleSave();
+      } else if (!insideDialog && (event.code === 'KeyT' || event.code === 'KeyW')) {
+        event.preventDefault();
+        if (event.code === 'KeyT') latest.current.newTab();
+        else latest.current.closeActive();
+      } else if (!insideDialog && event.key === 'Tab') {
+        event.preventDefault();
+        latest.current.stepTab(event.shiftKey ? -1 : 1);
       }
     }
     // The capture phase runs before the code editor, which also binds Ctrl+Enter.
@@ -264,30 +292,32 @@ export default function RequestsPage() {
               label={t('response.resize')}
               columns={wide && !below}
               first={
-                <RequestEditor
-                  key={active.id}
-                  tab={active}
-                  section={requestSections[active.id] ?? 'params'}
-                  onSectionChange={(section) =>
-                    setRequestSections((current) => ({ ...current, [active.id]: section }))
-                  }
-                />
+                <Box key={active.id} sx={[appearSx, fillSx]}>
+                  <RequestEditor
+                    tab={active}
+                    section={requestSections[active.id] ?? 'params'}
+                    onSectionChange={(section) =>
+                      setRequestSections((current) => ({ ...current, [active.id]: section }))
+                    }
+                  />
+                </Box>
               }
               second={
-                <ResponsePanel
-                  key={active.id}
-                  state={result}
-                  section={responseSections[active.id] ?? 'body'}
-                  onSectionChange={(section) =>
-                    setResponseSections((current) => ({ ...current, [active.id]: section }))
-                  }
-                  onOpenLink={handleOpenLink}
-                  onCompare={(left, right) =>
-                    void navigate(`/history/compare?left=${left}&right=${right}`, {
-                      viewTransition: true,
-                    })
-                  }
-                />
+                <Box key={active.id} sx={[appearSx, fillSx]}>
+                  <ResponsePanel
+                    state={result}
+                    section={responseSections[active.id] ?? 'body'}
+                    onSectionChange={(section) =>
+                      setResponseSections((current) => ({ ...current, [active.id]: section }))
+                    }
+                    onOpenLink={handleOpenLink}
+                    onCompare={(left, right) =>
+                      void navigate(`/history/compare?left=${left}&right=${right}`, {
+                        viewTransition: true,
+                      })
+                    }
+                  />
+                </Box>
               }
             />
           </>

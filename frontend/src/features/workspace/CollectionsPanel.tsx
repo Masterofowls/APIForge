@@ -263,6 +263,7 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
                 collectionActions={collectionActions}
                 requestActions={requestActions}
                 onOpen={(request) => void open(request)}
+                onAppearance={(collection) => setDialog({ kind: 'appearance', collection })}
                 onMoveCollections={(ids) => void moveCollections(ids)}
                 onMoveRequest={(request, collectionId, position) =>
                   void move(request, collectionId, position)

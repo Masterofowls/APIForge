@@ -1,0 +1,14 @@
+dist/
+coverage/
+desktop/target/
+desktop/gen/
+package-lock.json
+# Checked by their own tools
+frontend/
+backend/
+native/
+docs/
+.github/readme/
+README.md
+.impeccable/
+.claude/

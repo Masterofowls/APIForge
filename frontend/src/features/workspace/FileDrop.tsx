@@ -32,6 +32,7 @@ export default function FileDrop() {
     let depth = 0;
     function handleDrag(event: DragEvent) {
       if (!hasFiles(event)) return;
+      if (event.target instanceof Element && event.target.closest('[data-drop-zone]')) return;
       // The capture phase runs before the code editor, which would paste the file as text.
       event.preventDefault();
       event.stopPropagation();

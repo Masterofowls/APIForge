@@ -1,23 +1,27 @@
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { useColorScheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
+import { useThemeChoice } from '../../shared/theme/themeChoice';
+import { THEMES } from '../../shared/theme/themes';
 
 export default function ThemeSelect() {
   const { t } = useTranslation();
-  const { mode, setMode } = useColorScheme();
+  const { id, choose } = useThemeChoice();
   return (
     <TextField
       select
       fullWidth
       size="small"
       label={t('app.theme')}
-      value={mode ?? 'system'}
-      onChange={(event) => setMode(event.target.value as 'system' | 'light' | 'dark')}
+      value={id}
+      onChange={(event) => choose(event.target.value)}
     >
       <MenuItem value="system">{t('app.theme_system')}</MenuItem>
-      <MenuItem value="light">{t('app.theme_light')}</MenuItem>
-      <MenuItem value="dark">{t('app.theme_dark')}</MenuItem>
+      {THEMES.map((theme) => (
+        <MenuItem key={theme.id} value={theme.id}>
+          {theme.name}
+        </MenuItem>
+      ))}
     </TextField>
   );
 }

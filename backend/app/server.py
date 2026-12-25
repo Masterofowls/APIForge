@@ -11,9 +11,12 @@ import uvicorn
 from pydantic import ValidationError
 
 from app.core.config import Settings
+from app.core.previous import import_previous_data
 from app.main import create_app
 
 HOST = "127.0.0.1"
+# The names under which the desktop shell passes the settings.
+SHELL_VARIABLES = ("PORT", "TOKEN", "DATA_DIR", "ORIGINS")
 
 
 class BackendServer(uvicorn.Server):
@@ -30,6 +33,12 @@ def _stop_when_stdin_closes(server: uvicorn.Server) -> None:
     server.should_exit = True
 
 
+def _read_shell_variables() -> None:
+    for name in SHELL_VARIABLES:
+        if f"APP_{name}" in os.environ:
+            os.environ[f"APIFORGE_{name}"] = os.environ[f"APP_{name}"]
+
+
 def main() -> int:
     logging.basicConfig(
         level=logging.INFO,
@@ -38,6 +47,7 @@ def main() -> int:
     )
     # HTTPX logs full URLs, which can contain keys and tokens.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    _read_shell_variables()
     try:
         settings = Settings()
     except ValidationError as exc:
@@ -47,10 +57,13 @@ def main() -> int:
 
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     listener.bind((HOST, settings.port))
-    config = uvicorn.Config(
-        create_app(settings), log_config=None, access_log=False, timeout_graceful_shutdown=2
-    )
+    if settings.database_url is None:
+        import_previous_data(settings.data_dir)
+
+    app = create_app(settings)
+    config = uvicorn.Config(app, log_config=None, access_log=False, timeout_graceful_shutdown=2)
     server = BackendServer(config)
+    app.state.stop = lambda: setattr(server, "should_exit", True)
     if settings.watch_stdin:
         threading.Thread(target=_stop_when_stdin_closes, args=(server,), daemon=True).start()
     server.run(sockets=[listener])

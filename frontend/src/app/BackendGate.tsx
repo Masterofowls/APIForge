@@ -14,7 +14,7 @@ export default function BackendGate({ children }: { children: ReactNode }) {
     let active = true;
     async function connect() {
       try {
-        connectBackend();
+        await connectBackend();
         if (active) setStatus('ready');
       } catch (error) {
         console.error('[backend] start failed', error);

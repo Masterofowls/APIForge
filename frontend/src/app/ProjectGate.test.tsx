@@ -1,10 +1,13 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { failure, renderPage } from '../test/renderPage';
+import { resetOverlays } from '../shared/ui/overlays';
 import ProjectGate from './ProjectGate';
 
 const project = { id: 'p', name: 'Мой проект' };
+
+afterEach(resetOverlays);
 
 it('creates the first project without asking', async () => {
   const projects: object[] = [];
@@ -25,7 +28,9 @@ it('creates the first project without asking', async () => {
 it('opens the backup from the settings', async () => {
   const user = userEvent.setup();
   renderPage(<ProjectGate />, { 'GET /projects': () => [project] });
-  await user.click(await screen.findByRole('button', { name: 'Настройки' }));
+  await user.click(await screen.findByRole('button', { name: 'Управление' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Настройки' }));
+  await user.click(await screen.findByRole('tab', { name: 'Данные' }));
   await user.click(screen.getByRole('button', { name: 'Резервная копия' }));
   expect(await screen.findByRole('dialog', { name: 'Резервная копия' })).toBeVisible();
 });

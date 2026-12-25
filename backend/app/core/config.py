@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     port: int = Field(default=0, ge=0, le=65535)
     watch_stdin: bool = False
     dev: bool = False
+    # Addresses of the desktop window, separated by commas.
+    origins: str = ""
+    # Public: the identifier of the OAuth app that signs in with a device code.
+    github_client_id: str = "Ov23liu55jrCe3cwyLMj"
     database_url: str | None = Field(default=None, repr=False)
 
     @property
@@ -21,3 +25,7 @@ class Settings(BaseSettings):
     @property
     def files_dir(self) -> Path:
         return self.data_dir / "files"
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.origins.split(",") if origin.strip()]

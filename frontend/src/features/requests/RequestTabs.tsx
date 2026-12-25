@@ -158,7 +158,7 @@ function TabItem({ tab, active, dragging, onSelect, onClose, onMenu }: TabItemPr
           gap: 1,
           pl: 1.5,
           pr: 0.5,
-          height: 36,
+          height: 32,
           fontSize: 14,
           transition: `color ${DURATION}ms`,
         }}

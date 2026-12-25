@@ -1,0 +1,50 @@
+{
+  "name": "apiforge",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "ui"
+  ],
+  "scripts": {
+    "dev": "node scripts/app.mjs dev",
+    "build": "node scripts/app.mjs build",
+    "check:backend": "node scripts/check-backend.mjs",
+    "size": "node scripts/size.mjs",
+    "tauri": "node scripts/app.mjs tauri",
+    "format": "prettier --write . && node scripts/app.mjs cargo fmt",
+    "format:check": "prettier --check . && node scripts/app.mjs cargo fmt --check",
+    "lint": "oxlint --deny-warnings && node scripts/app.mjs cargo clippy --all-targets --all-features -- -D warnings",
+    "typecheck": "tsc",
+    "test": "vitest run && node scripts/app.mjs cargo test --all-features",
+    "coverage": "vitest run --coverage",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run check:page && npm run check:backend-code",
+    "setup": "npm install && npm ci --prefix frontend && uv sync --locked --directory backend",
+    "check:page": "npm run --prefix frontend lint && npm run --prefix frontend typecheck && npm run --prefix frontend format:check && npm run --prefix frontend coverage",
+    "check:backend-code": "uv run --directory backend ruff check && uv run --directory backend ruff format --check && uv run --directory backend pytest --cov"
+  },
+  "engines": {
+    "node": ">=24.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/preact": "^3.2.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "smol-toml": "^1.9.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

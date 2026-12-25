@@ -132,7 +132,7 @@ export const colorSchemes = {
       grey: {
         ...gray,
       },
-      divider: alpha(gray[300], 0.6),
+      divider: alpha(gray[300], 0.35),
       background: {
         default: 'hsl(0, 0%, 100%)',
         paper: gray[100],
@@ -183,7 +183,7 @@ export const colorSchemes = {
       grey: {
         ...gray,
       },
-      divider: alpha(gray[700], 0.8),
+      divider: alpha(gray[700], 0.45),
       background: {
         default: gray[800],
         paper: gray[900],
@@ -203,7 +203,7 @@ export const colorSchemes = {
   },
 };
 
-const fontFamily = '"Golos Text Variable", "Segoe UI", sans-serif';
+const fontFamily = '"Onest Variable", "Segoe UI", sans-serif';
 export const monoFamily = '"JetBrains Mono Variable", Consolas, monospace';
 
 export const typography = {

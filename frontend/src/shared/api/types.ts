@@ -55,9 +55,27 @@ export type RequestSpec = {
 
 export type Project = { id: string; name: string };
 export type RequestSummary = { id: string; collection_id: string; name: string; method: string };
-export type CollectionColor = 'orange' | 'red' | 'green' | 'teal' | 'blue' | 'purple';
+export type CollectionColor =
+  'orange' | 'red' | 'green' | 'teal' | 'blue' | 'purple' | 'yellow' | 'pink' | 'gray';
 export type CollectionIcon =
-  'folder' | 'cart' | 'user' | 'lock' | 'bolt' | 'database' | 'cloud' | 'star';
+  | 'folder'
+  | 'cart'
+  | 'user'
+  | 'lock'
+  | 'bolt'
+  | 'database'
+  | 'cloud'
+  | 'star'
+  | 'code'
+  | 'globe'
+  | 'key'
+  | 'rocket'
+  | 'heart'
+  | 'flag'
+  | 'mail'
+  | 'card'
+  | 'chart'
+  | 'bug';
 export type Collection = {
   id: string;
   project_id: string;
@@ -192,6 +210,32 @@ export type ImportResult = {
   environment_name: string | null;
   warnings: { code: string; count: number }[];
 };
+
+export type ImportPreview = {
+  kind: 'collection' | 'environment';
+  name: string;
+  requests: { name: string; method: string; url: string }[];
+  variables: number;
+  warnings: { code: string; count: number }[];
+};
+
+export type GitHubAccount = {
+  connected: boolean;
+  login: string | null;
+  name: string | null;
+  avatar: string | null;
+};
+export type GitHubCode = { user_code: string; verification_uri: string; interval: number };
+export type GitHubPoll = {
+  state: 'pending' | 'connected' | 'expired' | 'denied';
+  interval: number;
+};
+export type Gist = { exists: boolean; url: string | null; updated_at: string | null };
+export type Repositories = {
+  items: { full_name: string; private: boolean }[];
+  next_page: number | null;
+};
+export type RepositoryFiles = { items: string[]; truncated: boolean };
 
 export type SamplesResult = { collection_id: string; environment_id: string; service: string };
 

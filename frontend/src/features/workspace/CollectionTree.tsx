@@ -21,6 +21,7 @@ import { CSS } from '@dnd-kit/utilities';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
+import IconButton from '@mui/material/IconButton';
 import Collapse from '@mui/material/Collapse';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -39,6 +40,7 @@ type Props = {
   collectionActions: (collection: Collection, index: number) => MenuAction[];
   requestActions: (collection: Collection, index: number) => MenuAction[];
   onOpen: (request: RequestSummary) => void;
+  onAppearance: (collection: Collection) => void;
   onMoveCollections: (ids: string[]) => void;
   onMoveRequest: (request: RequestSummary, collectionId: string, position: number) => void;
 };
@@ -127,7 +129,7 @@ export default function CollectionTree(props: Props) {
             const actions = props.collectionActions(collection, index);
             const movingCollections = dragged !== null && !draggedRequest;
             const expanded = !collapsed.has(collection.id);
-            const Icon = COLLECTION_ICONS[collection.icon ?? 'folder'];
+            const Icon = COLLECTION_ICONS[collection.icon ?? 'folder'] ?? COLLECTION_ICONS.folder;
             return (
               <SortableItem key={collection.id} id={key} marked={foreign === key}>
                 <Stack
@@ -135,11 +137,22 @@ export default function CollectionTree(props: Props) {
                   onContextMenu={(event) => openMenu(event, label, actions)}
                   sx={{ alignItems: 'center' }}
                 >
+                  <IconButton
+                    size="small"
+                    aria-label={`${t('collections.appearance')}: ${collection.name}`}
+                    title={t('collections.appearance')}
+                    onClick={() => props.onAppearance(collection)}
+                  >
+                    <Icon sx={[{ fontSize: 18 }, collectionColor(collection.color)]} />
+                  </IconButton>
                   <ButtonBase
                     aria-expanded={expanded}
                     onClick={() => toggle(collection.id)}
                     sx={rowSx}
                   >
+                    <Box component="span" sx={[ellipsis, { fontWeight: 500 }]}>
+                      {collection.name}
+                    </Box>
                     <ExpandMoreRoundedIcon
                       sx={{
                         fontSize: 18,
@@ -148,14 +161,6 @@ export default function CollectionTree(props: Props) {
                         transition: `rotate ${DURATION}ms ${EASING}`,
                       }}
                     />
-                    {(collection.icon || collection.color) && (
-                      <Icon
-                        sx={[{ fontSize: 18, flexShrink: 0 }, collectionColor(collection.color)]}
-                      />
-                    )}
-                    <Box component="span" sx={[ellipsis, { fontWeight: 500 }]}>
-                      {collection.name}
-                    </Box>
                   </ButtonBase>
                   <ActionsMenu label={label} actions={actions} />
                 </Stack>

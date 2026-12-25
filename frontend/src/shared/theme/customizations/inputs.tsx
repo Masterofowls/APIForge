@@ -7,7 +7,7 @@ import { toggleButtonClasses } from '@mui/material/ToggleButton';
 import CheckBoxOutlineBlankRoundedIcon from '@mui/icons-material/CheckBoxOutlineBlankRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
-import { gray, brand, ink } from '../themePrimitives';
+import { gray, brand } from '../themePrimitives';
 
 export const inputsCustomizations: Components<Theme> = {
   MuiButtonBase: {
@@ -16,15 +16,17 @@ export const inputsCustomizations: Components<Theme> = {
       disableRipple: true,
     },
     styleOverrides: {
-      root: ({ theme }) => ({
+      root: {
         fontFamily: 'inherit',
+        // Programs keep the arrow over their controls.
+        cursor: 'default',
         boxSizing: 'border-box',
         transition: 'all 100ms ease-in',
         '&:focus-visible': {
-          outline: `3px solid ${alpha(theme.palette.primary.main, 0.5)}`,
+          outline: `3px solid color-mix(in srgb, var(--accent-fill) 50%, transparent)`,
           outlineOffset: '2px',
         },
-      }),
+      },
     },
   },
   MuiButton: {
@@ -33,6 +35,9 @@ export const inputsCustomizations: Components<Theme> = {
         boxShadow: 'none',
         borderRadius: (theme.vars || theme).shape.borderRadius,
         textTransform: 'none',
+        transition:
+          'background-color 160ms, border-color 160ms, color 160ms, transform 120ms ease-out',
+        '&:active': { transform: 'scale(0.97)' },
         whiteSpace: 'nowrap',
         '@media (pointer: coarse)': { minHeight: 44 },
         variants: [
@@ -41,7 +46,7 @@ export const inputsCustomizations: Components<Theme> = {
               size: 'small',
             },
             style: {
-              height: '2.25rem',
+              height: '1.75rem',
               padding: '8px 12px',
             },
           },
@@ -50,7 +55,7 @@ export const inputsCustomizations: Components<Theme> = {
               size: 'medium',
             },
             style: {
-              height: '2.5rem', // 40px
+              height: '2rem', // 32px
             },
           },
           {
@@ -59,11 +64,11 @@ export const inputsCustomizations: Components<Theme> = {
               variant: 'contained',
             },
             style: {
-              color: ink,
+              color: 'var(--accent-text)',
               fontWeight: 600,
-              backgroundColor: brand[400],
-              '&:hover': { backgroundColor: brand[300] },
-              '&:active': { backgroundColor: brand[500] },
+              backgroundColor: 'var(--accent-fill)',
+              '&:hover': { backgroundColor: 'color-mix(in srgb, var(--accent-fill) 88%, white)' },
+              '&:active': { backgroundColor: 'color-mix(in srgb, var(--accent-fill) 88%, black)' },
             },
           },
           {
@@ -91,29 +96,17 @@ export const inputsCustomizations: Components<Theme> = {
             props: {
               variant: 'outlined',
             },
+            // A soft fill instead of a frame, readable on every color theme.
             style: {
               color: (theme.vars || theme).palette.text.primary,
-              border: '1px solid',
-              borderColor: gray[200],
-              backgroundColor: 'transparent',
+              border: '1px solid transparent',
+              backgroundColor: (theme.vars || theme).palette.action.hover,
               '&:hover': {
-                backgroundColor: gray[100],
-                borderColor: gray[300],
+                backgroundColor: (theme.vars || theme).palette.action.selected,
               },
               '&:active': {
-                backgroundColor: gray[200],
+                backgroundColor: (theme.vars || theme).palette.action.selected,
               },
-              ...theme.applyStyles('dark', {
-                borderColor: gray[700],
-
-                '&:hover': {
-                  backgroundColor: gray[700],
-                  borderColor: gray[600],
-                },
-                '&:active': {
-                  backgroundColor: gray[900],
-                },
-              }),
             },
           },
           {
@@ -229,7 +222,7 @@ export const inputsCustomizations: Components<Theme> = {
             },
             style: {
               width: '2.25rem',
-              height: '2.25rem',
+              height: '1.75rem',
               padding: '0.25rem',
               [`& .${svgIconClasses.root}`]: { fontSize: '1rem' },
             },
@@ -240,7 +233,7 @@ export const inputsCustomizations: Components<Theme> = {
             },
             style: {
               width: '2.5rem',
-              height: '2.5rem',
+              height: '2rem',
             },
           },
         ],
@@ -279,20 +272,20 @@ export const inputsCustomizations: Components<Theme> = {
         backgroundColor: alpha(gray[100], 0.4),
         transition: 'border-color, background-color, 120ms ease-in',
         '&:hover': {
-          borderColor: brand[300],
+          borderColor: 'var(--accent-fill)',
         },
         '&.Mui-focusVisible': {
-          outline: `3px solid ${alpha(brand[500], 0.5)}`,
+          outline: `3px solid color-mix(in srgb, var(--accent-fill) 50%, transparent)`,
           outlineOffset: '2px',
-          borderColor: brand[400],
+          borderColor: 'var(--accent-fill)',
         },
         '&.Mui-checked': {
-          color: ink,
-          backgroundColor: brand[400],
-          borderColor: brand[400],
+          color: 'var(--accent-text)',
+          backgroundColor: 'var(--accent-fill)',
+          borderColor: 'var(--accent-fill)',
           boxShadow: `none`,
           '&:hover': {
-            backgroundColor: brand[300],
+            backgroundColor: 'var(--accent-fill)',
           },
         },
         ...theme.applyStyles('dark', {
@@ -300,11 +293,11 @@ export const inputsCustomizations: Components<Theme> = {
           boxShadow: 'none',
           backgroundColor: alpha(gray[900], 0.8),
           '&:hover': {
-            borderColor: brand[300],
+            borderColor: 'var(--accent-fill)',
           },
           '&.Mui-focusVisible': {
-            borderColor: brand[400],
-            outline: `3px solid ${alpha(brand[500], 0.5)}`,
+            borderColor: 'var(--accent-fill)',
+            outline: `3px solid color-mix(in srgb, var(--accent-fill) 50%, transparent)`,
             outlineOffset: '2px',
           },
         }),
@@ -340,8 +333,8 @@ export const inputsCustomizations: Components<Theme> = {
           borderColor: gray[400],
         },
         [`&.${outlinedInputClasses.focused}`]: {
-          outline: `3px solid ${alpha(brand[500], 0.5)}`,
-          borderColor: brand[400],
+          outline: `3px solid color-mix(in srgb, var(--accent-fill) 50%, transparent)`,
+          borderColor: 'var(--accent-fill)',
         },
         // A field with several lines grows with its text.
         [`&.${outlinedInputClasses.multiline}`]: { height: 'auto' },
@@ -356,7 +349,7 @@ export const inputsCustomizations: Components<Theme> = {
               size: 'small',
             },
             style: {
-              height: '2.25rem',
+              height: '1.75rem',
             },
           },
           {
@@ -364,7 +357,7 @@ export const inputsCustomizations: Components<Theme> = {
               size: 'medium',
             },
             style: {
-              height: '2.5rem',
+              height: '2rem',
             },
           },
         ],

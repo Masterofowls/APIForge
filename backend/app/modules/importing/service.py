@@ -1,5 +1,5 @@
 import json
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 import yaml
@@ -78,6 +78,59 @@ def _environment(project_id: str, name: str, variables: list[dict[str, Any]]) ->
     )
 
 
+class PreviewRequest(BaseModel):
+    name: str
+    method: str
+    url: str
+
+
+class PreviewOut(BaseModel):
+    kind: Literal["collection", "environment"]
+    name: str
+    requests: list[PreviewRequest]
+    variables: int
+    warnings: list[ImportWarning]
+
+
+def _read_collection(
+    document: dict[str, Any], source_url: str
+) -> tuple[str, Any, list[tuple[str, RequestSpec]], list[dict[str, Any]], dict[str, int]]:
+    if is_openapi(document):
+        api = parse_openapi(document, source_url)
+        variables = list(api.variables.values())
+        return api.name, api.auth, api.requests, variables, api.warnings
+    imported = parse_collection(document)
+    return (
+        imported.name,
+        imported.auth,
+        imported.requests,
+        imported.variables,
+        imported.warnings,
+    )
+
+
+def preview_document(document: dict[str, Any], source_url: str = "") -> PreviewOut:
+    """What an import would add, without adding it."""
+    if environment_file := parse_environment(document):
+        return PreviewOut(
+            kind="environment",
+            name=environment_file.name,
+            requests=[],
+            variables=len(environment_file.variables),
+            warnings=[],
+        )
+    name, _, requests, variables, warnings = _read_collection(document, source_url)
+    return PreviewOut(
+        kind="collection",
+        name=name,
+        requests=[
+            PreviewRequest(name=title, method=spec.method, url=spec.url) for title, spec in requests
+        ],
+        variables=len(variables),
+        warnings=[ImportWarning(code=code, count=count) for code, count in warnings.items()],
+    )
+
+
 def import_document(
     session: Session, project_id: str, document: dict[str, Any], source_url: str = ""
 ) -> ImportOut:
@@ -93,20 +146,7 @@ def import_document(
             environment_name=environment.name,
             warnings=[],
         )
-    requests: list[tuple[str, RequestSpec]]
-    if is_openapi(document):
-        api = parse_openapi(document, source_url)
-        name, auth, requests, warnings = api.name, api.auth, api.requests, api.warnings
-        variables = list(api.variables.values())
-    else:
-        imported = parse_collection(document)
-        name, auth, requests, warnings = (
-            imported.name,
-            imported.auth,
-            imported.requests,
-            imported.warnings,
-        )
-        variables = imported.variables
+    name, auth, requests, variables, warnings = _read_collection(document, source_url)
     collection = Collection(
         project_id=project_id,
         name=name,

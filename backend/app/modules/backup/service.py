@@ -1,6 +1,7 @@
 """A backup is a ZIP archive with backup.json and the files that requests send."""
 
 import json
+import re
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -77,8 +78,34 @@ def _file_ids(spec: RequestSpec) -> list[str]:
     return [item.file_id for item in [spec.body, *spec.body.fields] if item.file_id]
 
 
+_SECRET_NAME = re.compile(r"authorization|cookie|token|secret|passw|api[-_]?key", re.IGNORECASE)
+
+
+def _hidden(value: str) -> str:
+    # A reference to a variable says nothing: the value of a secret one is left out.
+    return value if value.startswith("{{") and value.endswith("}}") else ""
+
+
+def _redact_auth(auth: Auth) -> None:
+    auth.token = _hidden(auth.token)
+    auth.password = _hidden(auth.password)
+    auth.value = _hidden(auth.value)
+
+
+def _redact(spec: RequestSpec) -> None:
+    _redact_auth(spec.auth)
+    for item in [*spec.headers, *spec.params, *spec.body.fields]:
+        if _SECRET_NAME.search(item.key):
+            item.value = _hidden(item.value)
+
+
 def write_backup(
-    session: Session, files_dir: Path, target: IO[bytes], project_id: str | None, secrets: bool
+    session: Session,
+    files_dir: Path,
+    target: IO[bytes],
+    project_id: str | None,
+    secrets: bool,
+    redact: bool = False,
 ) -> None:
     query = select(Project).order_by(Project.created_at, Project.id)
     if project_id:
@@ -101,11 +128,16 @@ def write_backup(
         for collection in collections:
             requests = [RequestData(name=i.name, spec=i.spec) for i in collection.requests]
             for request in requests:
+                if redact:
+                    _redact(request.spec)
                 used_files |= dict.fromkeys(_file_ids(request.spec))
+            auth = Auth.model_validate(collection.auth) if collection.auth else None
+            if redact and auth:
+                _redact_auth(auth)
             data.collections.append(
                 CollectionData(
                     name=collection.name,
-                    auth=collection.auth,
+                    auth=auth,
                     color=collection.color,
                     icon=collection.icon,
                     requests=requests,

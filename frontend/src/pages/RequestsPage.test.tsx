@@ -340,6 +340,13 @@ it('imports an OpenAPI description by its link', async () => {
   const sent: unknown[] = [];
   const user = userEvent.setup();
   renderPage(<RequestsPage />, {
+    'POST /projects/p/import/preview': () => ({
+      kind: 'collection',
+      name: 'Shop',
+      requests: [{ name: 'Orders', method: 'GET', url: '{{base_url}}/orders' }],
+      variables: 1,
+      warnings: [],
+    }),
     'POST /projects/p/import': (body) => {
       sent.push(body);
       const warnings = [{ code: 'cookies_skipped', count: 2 }];
@@ -352,6 +359,9 @@ it('imports an OpenAPI description by its link', async () => {
   await user.click(await screen.findByRole('button', { name: 'Импорт' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Импорт' }));
   await user.type(dialog.getByLabelText('Команда, ссылка или текст'), 'https://x.dev/openapi.json');
+  await user.click(dialog.getByRole('button', { name: 'Далее' }));
+  expect(await dialog.findByText('Orders')).toBeVisible();
+  expect(sent).toEqual([]);
   await user.click(dialog.getByRole('button', { name: 'Импорт' }));
   expect(await screen.findByText(/параметры cookie не поддерживаются: 2/)).toBeVisible();
   expect(sent).toEqual([{ url: 'https://x.dev/openapi.json' }]);
@@ -365,4 +375,27 @@ it('sends a GET with a new body as POST', async () => {
   await user.click(screen.getByRole('combobox', { name: 'Тип тела' }));
   await user.click(screen.getByRole('option', { name: 'YAML' }));
   expect(screen.getByRole('combobox', { name: 'Метод' })).toHaveTextContent('POST');
+});
+
+it('previews one chosen file and goes back without importing', async () => {
+  const user = userEvent.setup();
+  renderPage(<RequestsPage />, {
+    'POST /projects/p/import/preview': () => ({
+      kind: 'environment',
+      name: 'Stage',
+      requests: [],
+      variables: 3,
+      warnings: [],
+    }),
+  });
+  await user.click(screen.getByRole('button', { name: 'Коллекции' }));
+  await user.click(await screen.findByRole('button', { name: 'Импорт' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Импорт' }));
+  await user.upload(
+    dialog.getByLabelText('Выбрать файлы'),
+    new File(['{"values":[]}'], 'stage.json'),
+  );
+  expect(await dialog.findByText('Окружение. Переменных: 3')).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Назад' }));
+  expect(dialog.getByLabelText('Команда, ссылка или текст')).toBeVisible();
 });

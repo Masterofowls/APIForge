@@ -51,3 +51,26 @@ def test_validation_error_does_not_echo_the_value(client, project):
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "validation_failed"
     assert "s3cr" not in response.text
+
+
+def test_accepts_the_token_of_the_desktop_shell(client):
+    token = client.headers.pop("X-APIForge-Token")
+    assert client.get("/api/projects", headers={"Authorization": f"Bearer {token}"}).is_success
+    assert client.get("/api/projects", headers={"Authorization": "Bearer no"}).status_code == 401
+    assert client.get("/api/projects", headers={"Authorization": token}).status_code == 401
+
+
+def test_allows_the_desktop_window(tmp_path):
+    settings = Settings(
+        token="test-token-1234567890",
+        data_dir=tmp_path,
+        origins="http://tauri.localhost, tauri://localhost",
+    )
+    preflight = {"Origin": "tauri://localhost", "Access-Control-Request-Method": "GET"}
+    with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
+        response = client.options("/api/projects", headers=preflight)
+    assert response.headers["access-control-allow-origin"] == "tauri://localhost"
+
+
+def test_shutdown_is_refused_without_an_owner(client):
+    assert client.post("/api/shutdown").status_code == 409
