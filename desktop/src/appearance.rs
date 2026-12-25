@@ -143,7 +143,9 @@ mod system {
     const TIMEOUT: Duration = Duration::from_millis(500);
 
     pub fn accent() -> Option<Accent> {
-        let color = crate::off_runtime(from_portal).flatten().or_else(from_kde)?;
+        let color = crate::off_runtime(from_portal)
+            .flatten()
+            .or_else(from_kde)?;
         Some(Accent {
             light: color.fill(),
             dark: color.fill(),
