@@ -112,4 +112,4 @@ npx tauri signer generate -w "$HOME\.tauri\apiforge.key"
 
 Содержимое `apiforge.key.pub` впишите в `pubkey`, а закрытый ключ и пароль — в секреты GitHub `TAURI_SIGNING_PRIVATE_KEY` и `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
-Для нового релиза поменяйте `version` в `desktop/package.json` и отправьте тег `v<версия>`. [Workflow Release](.github/workflows/release.yml) соберёт файлы и создаст черновик. Пользователи увидят обновление после его публикации.
+Для нового релиза поменяйте `version` в `desktop/package.json` и отправьте `main`. Когда [Linux](.github/workflows/linux.yml) и [Windows](.github/workflows/windows.yml) пройдут, отправьте тег `v<версия>`: сборка релиза возьмёт кэш, сохранённый в `main`. [Workflow Release](.github/workflows/release.yml) проверит ключ подписи, соберёт файлы и создаст черновик. Пользователи увидят обновление после его публикации.

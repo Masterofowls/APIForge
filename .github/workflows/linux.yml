@@ -15,6 +15,7 @@ on:
       - desktop/**
       - frontend/**
       - .github/workflows/linux.yml
+      - .github/actions/apt-packages/**
       - .github/scripts/smoke-linux.sh
 
 permissions:
@@ -39,7 +40,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: desktop/src-tauri
-      - run: sudo apt-get update && sudo apt-get install -y $WEBKIT_PACKAGES
+          # A cache saved for a tag is not visible to the next tag, one from main is.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: ./.github/actions/apt-packages
+        with:
+          packages: ${{ env.WEBKIT_PACKAGES }}
       - name: Backend
         working-directory: backend
         run: |
@@ -71,7 +76,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: desktop/src-tauri
-      - run: sudo apt-get update && sudo apt-get install -y $WEBKIT_PACKAGES
+          # A cache saved for a tag is not visible to the next tag, one from main is.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: ./.github/actions/apt-packages
+        with:
+          packages: ${{ env.WEBKIT_PACKAGES }}
       - run: npm ci
         working-directory: frontend
       - run: npm ci
@@ -113,11 +122,13 @@ jobs:
           path: packages
       # An AppImage takes the graphics driver libraries from the system. Every desktop has them,
       # the runner does not.
-      - run: sudo apt-get update && sudo apt-get install -y xvfb dbus imagemagick libegl1 libgl1 libgbm1
+      - uses: ./.github/actions/apt-packages
+        with:
+          packages: xvfb dbus imagemagick libegl1 libgles2 libgl1 libgbm1
       - name: Install the package
         if: matrix.package == 'deb'
         run: |
-          sudo apt-get install -y ./packages/deb/*.deb
+          bash .github/actions/apt-packages/install.sh ./packages/deb/*.deb
           echo "APP=/usr/bin/apiforge" >> "$GITHUB_ENV"
       - name: Prepare the AppImage
         if: matrix.package == 'appimage'

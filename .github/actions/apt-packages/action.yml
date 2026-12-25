@@ -1,0 +1,25 @@
+name: Install Ubuntu packages
+description: Installs packages from the cache or, on the first run, from the Ubuntu mirror
+inputs:
+  packages:
+    description: Package names separated by spaces
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      # The set of missing packages depends on the runner image, so the image is a part of the key.
+      run: |
+        hash=$(tr -s ' ' '\n' <<<"$PACKAGES" | sort | sha256sum | cut -c1-16)
+        echo "key=apt-$ImageOS-$ImageVersion-$hash" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/apt-packages
+        key: ${{ steps.key.outputs.key }}
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh" --cache "$HOME/apt-packages" $PACKAGES

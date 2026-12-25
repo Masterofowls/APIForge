@@ -34,6 +34,17 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: desktop
+      # A wrong password or a foreign key would otherwise show up only after the whole build.
+      - name: Sign a test file
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bash .github/scripts/check-signing-key.sh
 
   linux:
     needs: prepare
@@ -44,60 +55,10 @@ jobs:
 
   windows:
     needs: prepare
-    runs-on: windows-2025
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            frontend/package-lock.json
-            desktop/package-lock.json
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: desktop/src-tauri
-      - run: npm ci
-        working-directory: frontend
-      - run: npm ci
-        working-directory: desktop
-      - run: uv sync --locked
-        working-directory: backend
-      - name: Check the interface
-        working-directory: frontend
-        run: |
-          npm run lint
-          npm run coverage
-      - name: Check the backend
-        working-directory: backend
-        run: uv run pytest
-      - run: npm run build:backend
-        working-directory: desktop
-      - run: npm run build -- --config src-tauri/tauri.release.conf.json
-        working-directory: desktop
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-      - name: Collect the packages
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: |
-          mkdir -p out portable/APIForge
-          cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe* out/
-          cp desktop/src-tauri/target/release/apiforge.exe portable/APIForge/
-          cp -r backend/dist/apiforge-backend portable/APIForge/backend
-          cd portable
-          7z a "../out/APIForge_${VERSION}_x64-portable.zip" APIForge
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows-packages
-          path: out
-          if-no-files-found: error
+    uses: ./.github/workflows/windows.yml
+    with:
+      signed: true
+    secrets: inherit
 
   draft:
     needs: [prepare, linux, windows]
