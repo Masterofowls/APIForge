@@ -23,6 +23,26 @@ APIForge is a desktop API client for Windows and Linux. There is no macOS build 
 
 ![Sending a saved request, previewing it as Python code, comparing two answers and running the collection](.github/readme/demo.gif)
 
+## Install from a terminal
+
+The script takes the latest release, checks its SHA-256 and installs it.
+
+Windows, for the current user:
+
+```powershell
+irm https://masterofowls.github.io/APIForge/install.ps1 | iex
+```
+
+Linux x86_64 (`.deb` with apt, `.rpm` with dnf or zypper, otherwise AppImage in `~/.local/bin`; packages ask for `sudo`):
+
+```sh
+curl -fsSL https://masterofowls.github.io/APIForge/install.sh | sh
+```
+
+```sh
+wget -qO- https://masterofowls.github.io/APIForge/install.sh | sh
+```
+
 ## Features
 
 - **Protocols:** HTTP, GraphQL (schema hints and subscriptions), WebSocket and gRPC (reflection or `.proto` files).

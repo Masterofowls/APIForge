@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { detectOs, packagesFor } from '../site/platform.js';
+import { COMMANDS, detectOs, packagesFor } from '../site/platform.js';
 
 describe('the system of a visitor', () => {
   it.each([
@@ -11,6 +12,15 @@ describe('the system of a visitor', () => {
     [{ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }, null],
     [{}, null],
   ])('%o is %s', (browser, os) => expect(detectOs(browser)).toBe(os));
+});
+
+describe('the install commands', () => {
+  it('name scripts that the site publishes', () => {
+    for (const command of Object.values(COMMANDS).flat()) {
+      const script = command.match(/APIForge\/(install\.(?:sh|ps1))/)[1];
+      expect(existsSync(`site/${script}`), command).toBe(true);
+    }
+  });
 });
 
 describe('the files of a release', () => {

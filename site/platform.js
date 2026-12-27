@@ -14,6 +14,14 @@ export const PACKAGES = {
   macos: [{ id: 'dmg', ending: '.dmg' }],
 };
 
+const SITE = 'https://masterofowls.github.io/APIForge';
+
+/** One-line installers: each line alone installs the latest release. */
+export const COMMANDS = {
+  windows: [`irm ${SITE}/install.ps1 | iex`],
+  linux: [`curl -fsSL ${SITE}/install.sh | sh`, `wget -qO- ${SITE}/install.sh | sh`],
+};
+
 /** `null` for phones, tablets and anything unknown: nothing is preselected for them. */
 export function detectOs({ userAgent = '', platform = '', maxTouchPoints = 0 } = {}) {
   const text = `${platform} ${userAgent}`;

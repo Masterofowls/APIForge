@@ -1,5 +1,5 @@
 import { fillProgress, revealRows, riseScreen, swapScreen } from './motion.js';
-import { detectOs, packagesFor } from './platform.js';
+import { COMMANDS, detectOs, packagesFor } from './platform.js';
 
 const RELEASE = 'https://api.github.com/repos/Masterofowls/APIForge/releases/latest';
 const RELEASES_PAGE = 'https://github.com/Masterofowls/APIForge/releases/latest';
@@ -59,6 +59,7 @@ const TEXT = {
     helpWindows:
       'Windows может предупредить о неизвестном издателе. Нажмите «Подробнее», затем «Выполнить в любом случае».',
     helpLinux: 'Перед первым запуском сделайте AppImage исполняемым: chmod +x APIForge_*.AppImage',
+    terminal: 'Или установите одной командой в терминале:',
     altRequest: 'Сохранённый запрос и ответ сервера в JSON',
     altPreview: 'Тот же запрос в виде кода на Python со скрытым секретом',
     altCompare: 'Два ответа рядом, отличается статус заказа',
@@ -156,6 +157,10 @@ function showFiles() {
   if (!state.os) note = t('choose');
   else if (state.os === 'macos' && !files.length) note = t('macos');
   byId('note').textContent = note;
+
+  const commands = COMMANDS[state.os] ?? [];
+  byId('terminal').hidden = commands.length === 0;
+  byId('commands').textContent = commands.join('\n');
 
   const primary = byId('primary');
   primary.href = files[0]?.browser_download_url ?? RELEASES_PAGE;
