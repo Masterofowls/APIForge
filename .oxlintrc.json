@@ -39,13 +39,5 @@
       "rules": { "eslint/no-await-in-loop": "off" }
     }
   ],
-  "ignorePatterns": [
-    "**/dist",
-    "coverage",
-    "desktop/target",
-    "desktop/gen",
-    "frontend",
-    "backend",
-    "native"
-  ]
+  "ignorePatterns": ["**/dist", "coverage", "desktop/target", "desktop/gen", "frontend", "backend"]
 }

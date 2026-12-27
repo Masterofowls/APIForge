@@ -6,7 +6,6 @@ package-lock.json
 # Checked by their own tools
 frontend/
 backend/
-native/
 docs/
 .github/readme/
 README.md

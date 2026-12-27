@@ -11,6 +11,12 @@ on:
   pull_request:
   push:
     branches: [main]
+    # Changes of only these files do not need a build.
+    paths-ignore:
+      - '**/*.md'
+      - 'site/**'
+      - '.github/readme/**'
+      - '.github/workflows/pages.yml'
 
 permissions:
   contents: read

@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     name: 'shared',
-    exclude: ['frontend/**', 'backend/**', 'native/**', '**/node_modules/**'],
+    exclude: ['frontend/**', 'backend/**', '**/node_modules/**'],
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',
     restoreMocks: true,
