@@ -1,6 +1,38 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { russianPage } from './site-pages.mjs';
+import { TEXT } from '../site/text.js';
 import { COMMANDS, detectOs, packagesFor } from '../site/platform.js';
+
+const html = readFileSync('site/index.html', 'utf8');
+
+describe('the Russian page', () => {
+  const page = new DOMParser().parseFromString(russianPage(html), 'text/html');
+
+  it('has a Russian text for every marked element', () => {
+    const source = new DOMParser().parseFromString(html, 'text/html');
+    for (const node of source.querySelectorAll('[data-t], [data-t-label]')) {
+      const key = node.dataset.t ?? node.dataset.tLabel;
+      expect(TEXT.ru, key).toHaveProperty(key);
+    }
+  });
+
+  it('is Russian and names its own address', () => {
+    expect(page.documentElement.lang).toBe('ru');
+    expect(page.title).toBe(TEXT.ru.pageTitle);
+    expect(page.querySelector('h1').textContent).toBe(TEXT.ru.title);
+    expect(page.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(
+      'https://masterofowls.github.io/APIForge/ru/',
+    );
+  });
+
+  it('finds the files of the site one folder up', () => {
+    expect(page.querySelector('link[rel="stylesheet"]').getAttribute('href')).toBe('../styles.css');
+    expect(page.querySelector('script[type="module"]').getAttribute('src')).toBe('../app.js');
+    expect(page.querySelector('.skip').getAttribute('href')).toBe('#download');
+    expect(page.querySelector('.language').getAttribute('href')).toBe('../?lang=en');
+  });
+});
 
 describe('the system of a visitor', () => {
   it.each([

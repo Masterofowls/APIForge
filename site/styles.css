@@ -107,6 +107,19 @@ nav {
   gap: 0 1.25rem;
   margin-inline-start: auto;
 }
+.language {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.language:hover {
+  border-color: var(--muted);
+}
 nav a,
 footer a {
   display: inline-flex;

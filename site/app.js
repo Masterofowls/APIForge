@@ -1,105 +1,19 @@
 import { fillProgress, revealRows, riseScreen, swapScreen } from './motion.js';
 import { COMMANDS, detectOs, packagesFor } from './platform.js';
+import { TEXT } from './text.js';
 
 const RELEASE = 'https://api.github.com/repos/Masterofowls/APIForge/releases/latest';
 const RELEASES_PAGE = 'https://github.com/Masterofowls/APIForge/releases/latest';
 const SYSTEMS = { windows: 'Windows', linux: 'Linux', macos: 'macOS' };
-
-const TEXT = {
-  en: {
-    other: 'Русский',
-    releases: 'Open the latest release',
-    primary: 'Download for {system}',
-    loading: 'Asking GitHub for the newest version…',
-    failed: 'GitHub did not send the list of files. Use the releases page.',
-    version: 'Version {version}',
-    download: 'Download',
-    exe: 'Installer, recommended',
-    msi: 'MSI package for administrators',
-    appimage: 'AppImage, runs on most distributions',
-    deb: 'Debian and Ubuntu',
-    rpm: 'Fedora and openSUSE',
-    dmg: 'Disk image',
-    size: '{size} MB',
-    started: 'The download has started. If nothing happened, press the button above.',
-    helpWindows:
-      'Windows may warn about an unknown publisher. Press “More info”, then “Run anyway”.',
-    helpLinux: 'Make the AppImage executable before the first start: chmod +x APIForge_*.AppImage',
-    altRequest: "A saved request and the server's JSON answer",
-    altPreview: 'The same request as Python code with the secret hidden',
-    altCompare: 'Two answers side by side, the status of the order differs',
-    altRun: 'The report of a collection run, all four requests passed',
-    ms: '{time} ms',
-    macos: 'There is no macOS build yet.',
-    choose: 'APIForge runs on desktop computers. Choose the system of the one you want.',
-  },
-  ru: {
-    other: 'English',
-    skip: 'К загрузке',
-    navLabel: 'Проект',
-    author: 'Автор',
-    ask: 'Задать вопрос',
-    title: 'Клиент API, который хранит коллекции на вашем компьютере',
-    lead: 'Отправляйте запросы HTTP, GraphQL, WebSocket и gRPC, проверяйте ответы и прогоняйте коллекции целиком. Без учётной записи APIForge и без телеметрии.',
-    releases: 'Открыть последний релиз',
-    primary: 'Скачать для {system}',
-    loading: 'Узнаём у GitHub свежую версию…',
-    failed: 'GitHub не прислал список файлов. Откройте страницу релизов.',
-    version: 'Версия {version}',
-    download: 'Скачать',
-    system: 'Операционная система',
-    exe: 'Установщик, рекомендуется',
-    msi: 'Пакет MSI для администраторов',
-    appimage: 'AppImage, работает в большинстве дистрибутивов',
-    deb: 'Debian и Ubuntu',
-    rpm: 'Fedora и openSUSE',
-    dmg: 'Образ диска',
-    size: '{size} МБ',
-    started: 'Загрузка началась. Если ничего не произошло, нажмите кнопку выше.',
-    helpWindows:
-      'Windows может предупредить о неизвестном издателе. Нажмите «Подробнее», затем «Выполнить в любом случае».',
-    helpLinux: 'Перед первым запуском сделайте AppImage исполняемым: chmod +x APIForge_*.AppImage',
-    terminal: 'Или установите одной командой в терминале:',
-    altRequest: 'Сохранённый запрос и ответ сервера в JSON',
-    altPreview: 'Тот же запрос в виде кода на Python со скрытым секретом',
-    altCompare: 'Два ответа рядом, отличается статус заказа',
-    altRun: 'Отчёт прогона коллекции, все четыре запроса успешны',
-    tour: 'Программа',
-    screenshot: 'Снимок экрана',
-    request: 'Запрос',
-    preview: 'Код',
-    compare: 'Сравнение',
-    run: 'Прогон',
-    ms: '{time} мс',
-    macos: 'Сборки для macOS пока нет.',
-    choose: 'APIForge работает на компьютерах. Выберите систему того, на котором будете работать.',
-    features: 'Что умеет',
-    f1: 'Четыре протокола',
-    f1text:
-      'HTTP, GraphQL с подсказками по схеме и подписками, WebSocket и gRPC через reflection или ваши файлы .proto.',
-    f2: 'Переменные и вход',
-    f2text:
-      'Окружения со скрытыми секретами, значения из ответа, OAuth 2.0, cookie и скрипты до и после запроса.',
-    f3: 'Проверки и прогоны',
-    f3text:
-      'Прогон коллекции один раз или по строке файла CSV и JSON, из окна или командой apiforge.',
-    f4: 'Ошибки до отправки',
-    f4text:
-      'Редакторы подчёркивают неверный JSON, XML и GraphQL и показывают незакрытые переменные.',
-    f5: 'Ваша сеть',
-    f5text:
-      'Прокси, внутренние центры сертификации, клиентские сертификаты и пошаговая проверка пути до сервера.',
-    f6: 'Переезд и синхронизация',
-    f6text:
-      'Импорт из Postman, OpenAPI, Swagger и cURL. Синхронизация компьютеров через секретный Gist на GitHub.',
-    made: 'Автор:',
-    issues: 'Вопросы и сообщения об ошибках',
-  },
-};
+// The folder of the site: the Russian page is one level below it.
+const ROOT = new URL('.', import.meta.url);
+const RUSSIAN_PAGE = document.documentElement.lang === 'ru';
 
 const query = new URLSearchParams(location.search);
 const state = {
-  language: query.get('lang') ?? (navigator.language.startsWith('ru') ? 'ru' : 'en'),
+  language: RUSSIAN_PAGE
+    ? 'ru'
+    : (query.get('lang') ?? (navigator.language.startsWith('ru') ? 'ru' : 'en')),
   os: query.get('os') ?? detectOs(navigator),
   release: null,
   answer: null,
@@ -187,9 +101,9 @@ function showStatus() {
 function showShot() {
   const name = `${state.shot}${state.language === 'ru' ? '-ru' : ''}`;
   const image = byId('shot');
-  image.src = `img/${name}-dark.webp`;
+  image.src = new URL(`img/${name}-dark.webp`, ROOT).href;
   image.alt = t(`alt${state.shot[0].toUpperCase()}${state.shot.slice(1)}`);
-  byId('shot-light').srcset = `img/${name}-light.webp`;
+  byId('shot-light').srcset = new URL(`img/${name}-light.webp`, ROOT).href;
   for (const button of document.querySelectorAll('[data-shot]')) {
     button.ariaPressed = String(button.dataset.shot === state.shot);
   }
@@ -212,6 +126,10 @@ function render() {
   const language = document.querySelector('.language');
   language.textContent = t('other');
   language.lang = state.language === 'ru' ? 'en' : 'ru';
+  const other = new URL(state.language === 'ru' ? '?lang=en' : 'ru/', ROOT);
+  if (query.has('os')) other.searchParams.set('os', query.get('os'));
+  language.href = other.href;
+  language.hreflang = language.lang;
 
   for (const button of document.querySelectorAll('[data-os]')) {
     button.ariaPressed = String(button.dataset.os === state.os);
@@ -223,7 +141,7 @@ function render() {
 /** The list saved when the site was published, shown until GitHub answers. */
 async function loadSavedRelease() {
   try {
-    const response = await fetch('release.json');
+    const response = await fetch(new URL('release.json', ROOT));
     if (!response.ok) return;
     const saved = await response.json();
     if (state.release) return;
@@ -267,10 +185,6 @@ function startDownload() {
   location.assign(file.browser_download_url);
 }
 
-document.querySelector('.language').addEventListener('click', () => {
-  state.language = state.language === 'ru' ? 'en' : 'ru';
-  render();
-});
 for (const button of document.querySelectorAll('[data-os]')) {
   button.addEventListener('click', () => {
     state.os = button.dataset.os;

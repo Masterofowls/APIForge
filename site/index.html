@@ -3,19 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>APIForge: download the API client for Windows and Linux</title>
+    <title>APIForge: desktop API client and Postman alternative</title>
     <meta
       name="description"
-      content="APIForge is a desktop API client for HTTP, GraphQL, WebSocket and gRPC. Collections stay on your computer."
+      content="APIForge is a desktop API client for HTTP, GraphQL, WebSocket and gRPC. A Postman alternative: collections stay on your computer, no account needed."
     />
     <link rel="canonical" href="https://masterofowls.github.io/APIForge/" />
+    <link rel="alternate" hreflang="en" href="https://masterofowls.github.io/APIForge/" />
+    <link rel="alternate" hreflang="ru" href="https://masterofowls.github.io/APIForge/ru/" />
+    <link rel="alternate" hreflang="x-default" href="https://masterofowls.github.io/APIForge/" />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content="APIForge" />
     <meta
       property="og:description"
       content="A desktop API client for HTTP, GraphQL, WebSocket and gRPC."
     />
     <meta property="og:url" content="https://masterofowls.github.io/APIForge/" />
-    <meta property="og:image" content="https://masterofowls.github.io/APIForge/img/cover.webp" />
+    <meta property="og:image" content="https://masterofowls.github.io/APIForge/social.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" crossorigin />
@@ -23,6 +29,26 @@
     <script defer src="vendor/gsap.min.js"></script>
     <script defer src="vendor/ScrollTrigger.min.js"></script>
     <script type="module" src="app.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "APIForge",
+        "description": "Desktop API client for HTTP, GraphQL, WebSocket and gRPC. Collections stay on your computer.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, Linux",
+        "url": "https://masterofowls.github.io/APIForge/",
+        "downloadUrl": "https://github.com/Masterofowls/APIForge/releases/latest",
+        "sameAs": "https://github.com/Masterofowls/APIForge",
+        "image": "https://masterofowls.github.io/APIForge/social.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": {
+          "@type": "Person",
+          "name": "Shtarkman Daniil",
+          "url": "https://github.com/Masterofowls"
+        }
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#download" data-t="skip">Skip to download</a>
@@ -36,7 +62,7 @@
           >Ask a question</a
         >
       </nav>
-      <button type="button" class="language" lang="ru">Русский</button>
+      <a class="language" href="ru/" lang="ru" hreflang="ru">Русский</a>
     </header>
 
     <main>
@@ -79,7 +105,7 @@
           </div>
           <noscript>
             <p class="note">
-              <a href="https://github.com/Masterofowls/APIForge/releases/latest"
+              <a data-t="noscript" href="https://github.com/Masterofowls/APIForge/releases/latest"
                 >Choose a file on the releases page.</a
               >
             </p>

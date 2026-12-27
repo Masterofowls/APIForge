@@ -7,6 +7,7 @@ on:
       - site/**
       - .github/readme/**
       - package-lock.json
+      - scripts/site-pages.mjs
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -38,6 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir site/img site/vendor
+          node scripts/site-pages.mjs
           cp .github/readme/*.webp site/img/
           cp node_modules/gsap/dist/gsap.min.js node_modules/gsap/dist/ScrollTrigger.min.js site/vendor/
           gh api "repos/$GITHUB_REPOSITORY/releases/latest" \

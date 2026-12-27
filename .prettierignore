@@ -12,3 +12,5 @@ docs/
 README.md
 .impeccable/
 .claude/
+# Google checks the bytes
+site/google*.html
