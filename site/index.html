@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIForge: download the API client for Windows and Linux</title>
+    <meta
+      name="description"
+      content="APIForge is a desktop API client for HTTP, GraphQL, WebSocket and gRPC. Collections stay on your computer."
+    />
+    <link rel="canonical" href="https://masterofowls.github.io/APIForge/" />
+    <meta property="og:title" content="APIForge" />
+    <meta
+      property="og:description"
+      content="A desktop API client for HTTP, GraphQL, WebSocket and gRPC."
+    />
+    <meta property="og:url" content="https://masterofowls.github.io/APIForge/" />
+    <meta property="og:image" content="https://masterofowls.github.io/APIForge/img/cover.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="vendor/gsap.min.js"></script>
+    <script defer src="vendor/ScrollTrigger.min.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#download" data-t="skip">Skip to download</a>
+    <header class="bar">
+      <a class="brand" href="./"><img src="favicon.svg" alt="" width="32" height="32" />APIForge</a>
+      <nav aria-label="Project" data-t-label="navLabel">
+        <a href="https://github.com/Masterofowls/APIForge">GitHub</a>
+        <a href="https://github.com/Masterofowls/APIForge/wiki">Wiki</a>
+        <a href="https://github.com/Masterofowls" data-t="author">Author</a>
+        <a href="https://github.com/Masterofowls/APIForge/issues/new" data-t="ask"
+          >Ask a question</a
+        >
+      </nav>
+      <button type="button" class="language" lang="ru">Русский</button>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1 data-t="title">An API client that keeps your collections on your computer</h1>
+        <p data-t="lead">
+          Send HTTP, GraphQL, WebSocket and gRPC requests, check the answers and run whole
+          collections. No APIForge account and no telemetry.
+        </p>
+      </section>
+
+      <section id="download" class="window" aria-labelledby="download-title">
+        <h2 id="download-title" class="hidden" data-t="download">Download</h2>
+        <div class="address">
+          <span class="method">GET</span>
+          <code>api.github.com/repos/Masterofowls/APIForge/releases/latest</code>
+          <a
+            class="send"
+            id="primary"
+            href="https://github.com/Masterofowls/APIForge/releases/latest"
+            data-t="releases"
+            >Open the latest release</a
+          >
+          <span class="progress" aria-hidden="true"></span>
+        </div>
+
+        <div class="response">
+          <p class="status" id="status" role="status"></p>
+          <div class="systems" role="group" aria-label="Operating system" data-t-label="system">
+            <button type="button" data-os="windows" aria-pressed="false">Windows</button>
+            <button type="button" data-os="linux" aria-pressed="false">Linux</button>
+            <button type="button" data-os="macos" aria-pressed="false">macOS</button>
+          </div>
+          <ul class="files" id="files"></ul>
+          <p class="note" id="note" role="status"></p>
+          <p class="help" id="help"></p>
+          <noscript>
+            <p class="note">
+              <a href="https://github.com/Masterofowls/APIForge/releases/latest"
+                >Choose a file on the releases page.</a
+              >
+            </p>
+          </noscript>
+        </div>
+      </section>
+
+      <section class="tour" aria-labelledby="tour-title">
+        <h2 id="tour-title" class="hidden" data-t="tour">The program</h2>
+        <div class="choices" role="group" aria-label="Screenshot" data-t-label="screenshot">
+          <button type="button" data-shot="request" aria-pressed="true" data-t="request">
+            Request
+          </button>
+          <button type="button" data-shot="preview" aria-pressed="false" data-t="preview">
+            Code
+          </button>
+          <button type="button" data-shot="compare" aria-pressed="false" data-t="compare">
+            Comparison
+          </button>
+          <button type="button" data-shot="run" aria-pressed="false" data-t="run">Run</button>
+        </div>
+        <figure class="screen">
+          <picture>
+            <source
+              id="shot-light"
+              media="(prefers-color-scheme: light)"
+              srcset="img/request-light.webp"
+            />
+            <img
+              id="shot"
+              src="img/request-dark.webp"
+              width="1800"
+              height="1125"
+              alt="A saved request and the server's JSON answer"
+            />
+          </picture>
+        </figure>
+      </section>
+
+      <section class="features" aria-labelledby="features-title">
+        <h2 id="features-title" data-t="features">What it does</h2>
+        <dl>
+          <dt data-t="f1">Four protocols</dt>
+          <dd data-t="f1text">
+            HTTP, GraphQL with schema hints and subscriptions, WebSocket, and gRPC through
+            reflection or your .proto files.
+          </dd>
+          <dt data-t="f2">Variables and sign-in</dt>
+          <dd data-t="f2text">
+            Environments with hidden secrets, values saved from a response, OAuth 2.0, cookies and
+            scripts before and after a request.
+          </dd>
+          <dt data-t="f3">Checks and runs</dt>
+          <dd data-t="f3text">
+            Run a collection once, or once per row of a CSV or JSON file, from the window or with
+            the apiforge command.
+          </dd>
+          <dt data-t="f4">Mistakes before sending</dt>
+          <dd data-t="f4text">
+            The editors underline broken JSON, XML and GraphQL and point at unclosed variables.
+          </dd>
+          <dt data-t="f5">Your own network</dt>
+          <dd data-t="f5text">
+            Proxy, internal certificate authorities, client certificates and a step by step check of
+            the way to a server.
+          </dd>
+          <dt data-t="f6">Moving in and syncing</dt>
+          <dd data-t="f6text">
+            Import from Postman, OpenAPI, Swagger and cURL. Sync between computers through a secret
+            GitHub Gist.
+          </dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <span data-t="made">Author:</span>
+        <a href="https://github.com/Masterofowls">Shtarkman Daniil</a>
+      </p>
+      <p>
+        <a href="https://github.com/Masterofowls/APIForge/issues" data-t="issues"
+          >Questions and bug reports</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>

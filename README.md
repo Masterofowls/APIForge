@@ -1,80 +1,85 @@
 <h1>
-  <img src=".github/readme/cover.webp" width="100%" alt="APIForge. Отправляйте HTTP-запросы, проверяйте ответы и храните коллекции у себя на компьютере">
+  <img src=".github/readme/cover.webp" width="100%" alt="APIForge. Send HTTP, GraphQL, WebSocket and gRPC requests and keep your collections on your own computer">
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Masterofowls/APIForge/releases/latest"><b>Скачать для Windows</b></a>
-     <a href="#что-умеет">Что умеет</a>
-     <a href="#разработка">Разработка</a>
+  <a href="https://masterofowls.github.io/APIForge/?os=windows&download"><img src=".github/readme/button-windows.svg" height="44" alt="Download for Windows"></a>
+  <a href="https://masterofowls.github.io/APIForge/?os=linux&download"><img src=".github/readme/button-linux.svg" height="44" alt="Download for Linux"></a>
+  <a href="https://masterofowls.github.io/APIForge/?os=macos"><img src=".github/readme/button-macos.svg" height="44" alt="Download for macOS"></a>
 </p>
 
-![Импорт OpenAPI по ссылке, отправка запроса, сравнение двух ответов и запрос GraphQL с подсказками](.github/readme/demo.gif)
+<p align="center">
+  <a href="README.ru.md"><img src=".github/readme/button-russian.svg" height="44" alt="Читать на русском"></a>
+</p>
 
-## Что умеет
+<p align="center">
+  <a href="https://masterofowls.github.io/APIForge/">Website</a> ·
+  <a href="https://github.com/Masterofowls/APIForge/wiki">Wiki</a> ·
+  <a href="https://github.com/Masterofowls/APIForge/releases">Releases</a> ·
+  <a href="https://github.com/Masterofowls/APIForge/issues/new">Ask a question</a>
+</p>
 
-Все функции, клавиши и команды описаны в [руководстве](GUIDE.md).
+APIForge is a desktop API client for Windows and Linux. There is no macOS build yet. It needs no APIForge account and sends no telemetry.
 
-- WebSocket, подписки GraphQL и gRPC (reflection или файлы `.proto`).
-- OAuth 2.0, переменные из ответа, скрипты до и после запроса, папки и cookie.
-- Прокси, клиентские сертификаты и проверка доступности сервера.
-- Прогоны по файлам CSV и JSON, команда `apiforge` во встроенном терминале.
-- Синхронизация между компьютерами через GitHub.
-- Подсказки об ошибках в запросе ещё до отправки.
+![Sending a saved request, previewing it as Python code, comparing two answers and running the collection](.github/readme/demo.gif)
 
-### Запросы
+## Features
 
-Параметры, переменные пути `/orders/:id`, заголовки, авторизация запроса или всей коллекции. Тело: JSON, GraphQL с загрузкой схемы, XML, YAML, форма и файлы. Переменные `{{base_url}}` берутся из окружения, секреты скрыты.
+- **Protocols:** HTTP, GraphQL (schema hints and subscriptions), WebSocket and gRPC (reflection or `.proto` files).
+- **Sign-in and data:** environments with hidden secrets, values saved from a response, OAuth 2.0, cookies, scripts before and after a request.
+- **Checks:** runs of a whole collection, once per row of a CSV or JSON file, also with the `apiforge` command in the built-in terminal.
+- **Mistakes before sending:** the editors mark broken JSON, XML and GraphQL and unclosed variables.
+- **Network:** proxy, own certificate authority, client certificates, a step by step check of the way to a server.
+- **Moving in and syncing:** import from Postman, OpenAPI 3, Swagger 2 and cURL; sync between computers through a secret GitHub Gist.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/request-dark.webp">
-  <img src=".github/readme/request-light.webp" width="100%" alt="Запрос с переменной пути и ответ сервера в JSON">
-</picture>
-
-### Код и cURL
-
-Команду cURL можно вставить прямо в поле адреса. 
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/preview-dark.webp">
-  <img src=".github/readme/preview-light.webp" width="100%" alt="Предпросмотр запроса в виде кода на Python со скрытым секретом">
-</picture>
-
-### Сравнение ответов
+## Requests
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/compare-dark.webp">
-  <img src=".github/readme/compare-light.webp" width="100%" alt="Сравнение двух ответов, отличается статус заказа">
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/request-light.webp">
+  <img src=".github/readme/request-dark.webp" width="100%" alt="A request with a path variable and the server's JSON answer">
 </picture>
 
-### Проверки и прогоны
-
+## Code for a request
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/run-dark.webp">
-  <img src=".github/readme/run-light.webp" width="100%" alt="Отчёт прогона коллекции, все четыре запроса успешны">
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/preview-light.webp">
+  <img src=".github/readme/preview-dark.webp" width="100%" alt="A request shown as Python code with the secret hidden">
 </picture>
 
-### Импорт и резервные копии
+## Compare two answers
 
-Коллекции и окружения Postman, OpenAPI 3, Swagger 2.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/compare-light.webp">
+  <img src=".github/readme/compare-dark.webp" width="100%" alt="Two answers side by side, the status of the order differs">
+</picture>
 
-## Разработка
+## Collection runs
 
-Оболочка на [Tauri 2](https://tauri.app) в `desktop/`, интерфейс на React в `frontend/`, логика и данные в backend на FastAPI. Всё о программе (имя, версия, окно, обновления) задано в `app.toml`.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/run-light.webp">
+  <img src=".github/readme/run-dark.webp" width="100%" alt="The report of a run, all four requests passed">
+</picture>
+
+## Development
+
+The shell is [Tauri 2](https://tauri.app) in `desktop/`, the interface is React in `frontend/`, the logic and the data are a FastAPI backend in `backend/`. The name, version, window and updates are set in `app.toml`. You need Node 24, Rust and [uv](https://docs.astral.sh/uv/).
 
 ```powershell
-npm run setup  # один раз: зависимости оболочки, интерфейса и backend
-npm run dev    # окно с интерфейсом и backend из исходников
-npm run build  # установщики в desktop/target/release/bundle
+npm run setup  # once: dependencies of the shell, the interface and the backend
+npm run dev    # the window with the interface and the backend from the sources
+npm run build  # installers in desktop/target/release/bundle
 ```
 
-Нужны Node 24, Rust и [uv](https://docs.astral.sh/uv/). Журналы открываются из папки данных программы, `%APPDATA%\app.apiforge.desktop`.
+```powershell
+npm run check  # shell, interface and backend
+npm run size   # sizes after a build
+```
 
-При первом запуске программа забирает данные версии 0.3.0. Их файлы остаются на месте, а прежняя база версии 0.2.0 сохраняется рядом как `apiforge-before-0.4.db`.
+Logs are in the data folder of the program: `%APPDATA%\app.apiforge.desktop` on Windows, `~/.local/share/app.apiforge.desktop` on Linux. The full manual is in Russian: [GUIDE.md](GUIDE.md).
 
-### В браузере
+### In a browser
 
-В `frontend/` лежит веб-интерфейс для того же backend. Нужны два терминала:
+`frontend/` also works as a web page for the same backend. It needs two terminals:
 
 ```powershell
 # backend/
@@ -87,11 +92,8 @@ uv run python -m app.server
 npm run dev
 ```
 
-Затем откройте `http://127.0.0.1:5173`.
+Then open `http://127.0.0.1:5173`.
 
-## Проверки
+## Author
 
-```powershell
-npm run check  # оболочка, интерфейс и backend
-npm run size   # размеры после сборки
-```
+[Shtarkman Daniil](https://github.com/Masterofowls)
