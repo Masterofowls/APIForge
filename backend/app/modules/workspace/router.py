@@ -14,6 +14,8 @@ from app.modules.workspace.schemas import (
     CollectionOut,
     CollectionUpdate,
     CopyInput,
+    FolderInput,
+    FolderRename,
     ProjectInput,
     ProjectOut,
     RequestCreate,
@@ -22,10 +24,12 @@ from app.modules.workspace.schemas import (
     RequestUpdate,
 )
 from app.modules.workspace.service import (
+    add_folder,
     get_or_404,
     move_request,
     next_collection_position,
     next_request_position,
+    with_parents,
 )
 
 router = APIRouter(tags=["workspace"])
@@ -121,9 +125,12 @@ def duplicate_collection(collection_id: str, data: CopyInput, session: SessionDe
         auth=source.auth,
         color=source.color,
         icon=source.icon,
+        folders=source.folders,
         position=next_collection_position(session, source.project_id),
         requests=[
-            SavedRequest(name=i.name, method=i.method, spec=i.spec, position=i.position)
+            SavedRequest(
+                name=i.name, method=i.method, spec=i.spec, position=i.position, folder=i.folder
+            )
             for i in source.requests
         ],
     )
@@ -145,6 +152,47 @@ def reorder_collections(project_id: str, data: CollectionOrder, session: Session
     session.commit()
 
 
+@router.post("/collections/{collection_id}/folders", response_model=CollectionOut)
+def create_folder(collection_id: str, data: FolderInput, session: SessionDep) -> Collection:
+    collection = get_or_404(session, Collection, collection_id)
+    add_folder(collection, data.path)
+    session.commit()
+    return collection
+
+
+@router.post("/collections/{collection_id}/folders/rename", response_model=CollectionOut)
+def rename_folder(collection_id: str, data: FolderRename, session: SessionDep) -> Collection:
+    collection = get_or_404(session, Collection, collection_id)
+    old, new = data.old_path, data.new_path
+    folders = collection.folders or []
+    if old != new and (new in folders or f"{new}/".startswith(f"{old}/")):
+        raise AppError(409, "duplicate_folder", "There is such a folder already", {"names": [new]})
+
+    def moved(path: str) -> str:
+        return new + path[len(old) :] if path == old or path.startswith(f"{old}/") else path
+
+    collection.folders = with_parents([moved(path) for path in folders])
+    for item in collection.requests:
+        if item.folder:
+            item.folder = moved(item.folder)
+    session.commit()
+    return collection
+
+
+@router.post("/collections/{collection_id}/folders/delete", response_model=CollectionOut)
+def delete_folder(collection_id: str, data: FolderInput, session: SessionDep) -> Collection:
+    """The folder goes with its subfolders and requests."""
+    collection = get_or_404(session, Collection, collection_id)
+
+    def inside(path: str) -> bool:
+        return path == data.path or path.startswith(f"{data.path}/")
+
+    collection.folders = [path for path in collection.folders or [] if not inside(path)]
+    collection.requests = [i for i in collection.requests if not inside(i.folder or "")]
+    session.commit()
+    return collection
+
+
 @router.delete("/collections/{collection_id}", status_code=204)
 def delete_collection(collection_id: str, session: SessionDep) -> None:
     session.delete(get_or_404(session, Collection, collection_id))
@@ -164,12 +212,13 @@ def reorder_requests(collection_id: str, data: RequestOrder, session: SessionDep
 
 @router.post("/requests", response_model=RequestOut, status_code=201)
 def create_request(data: RequestCreate, session: SessionDep) -> SavedRequest:
-    get_or_404(session, Collection, data.collection_id)
+    add_folder(get_or_404(session, Collection, data.collection_id), data.folder)
     request = SavedRequest(
         collection_id=data.collection_id,
         name=data.name,
         method=data.spec.method,
         spec=data.spec.model_dump(),
+        folder=data.folder or None,
         position=next_request_position(session, data.collection_id),
     )
     session.add(request)
@@ -192,10 +241,15 @@ def update_request(request_id: str, data: RequestUpdate, session: SessionDep) ->
             raise AppError(409, "project_mismatch", "The collection belongs to another project")
         request.position = next_request_position(session, target.id)
         request.collection_id = target.id
+        # A folder belongs to its collection.
+        request.folder = None
     if data.position is not None:
         move_request(session, request, data.position)
     if data.name is not None:
         request.name = data.name
+    if data.folder is not None:
+        add_folder(get_or_404(session, Collection, request.collection_id), data.folder)
+        request.folder = data.folder or None
     if data.spec is not None:
         request.method = data.spec.method
         request.spec = data.spec.model_dump()

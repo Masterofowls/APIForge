@@ -1,12 +1,19 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 import results from '../features/requests/resultsSlice';
+import streams from '../features/streams/streamsSlice';
 import workspace, { type WorkspaceState } from '../features/requests/workspaceSlice';
 import { api } from '../shared/api/api';
 import notice from '../shared/ui/noticeSlice';
 import { saveWorkspace } from './persistence';
 
-const reducer = combineReducers({ workspace, results, notice, [api.reducerPath]: api.reducer });
+const reducer = combineReducers({
+  workspace,
+  results,
+  streams,
+  notice,
+  [api.reducerPath]: api.reducer,
+});
 
 export function setupStore(preloaded?: { workspace: WorkspaceState }) {
   return configureStore({

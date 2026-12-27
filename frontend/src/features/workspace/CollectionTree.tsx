@@ -6,6 +6,7 @@ import {
   MouseSensor,
   pointerWithin,
   TouchSensor,
+  useDroppable,
   useSensor,
   useSensors,
   type CollisionDetection,
@@ -19,6 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
+import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
@@ -33,6 +35,7 @@ import MethodLabel from '../../shared/ui/MethodLabel';
 import { DURATION, EASING } from '../../shared/ui/motion';
 import { useContextMenu } from '../../shared/ui/useContextMenu';
 import { COLLECTION_ICONS, collectionColor } from './collectionStyle';
+import { folderKey, foldersOf, treeRows } from './folders';
 
 type Props = {
   collections: Collection[];
@@ -42,7 +45,13 @@ type Props = {
   onOpen: (request: RequestSummary) => void;
   onAppearance: (collection: Collection) => void;
   onMoveCollections: (ids: string[]) => void;
-  onMoveRequest: (request: RequestSummary, collectionId: string, position: number) => void;
+  onMoveRequest: (
+    request: RequestSummary,
+    collectionId: string,
+    position: number,
+    folder: string,
+  ) => void;
+  folderActions: (collection: Collection, path: string) => MenuAction[];
 };
 
 const collectionKey = (id: string) => `collection:${id}`;
@@ -69,6 +78,9 @@ export default function CollectionTree(props: Props) {
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
   );
 
+  const folderOwner = (item: Collection, key: string | null) =>
+    foldersOf(item).find((path) => folderKey(item.id, path) === key);
+
   function toggle(id: string) {
     setCollapsed((current) => {
       const next = new Set(current);
@@ -81,6 +93,7 @@ export default function CollectionTree(props: Props) {
     collections.find(
       (item) =>
         collectionKey(item.id) === key ||
+        folderOwner(item, key) !== undefined ||
         item.requests.some((request) => requestKey(request.id) === key),
     );
   const source = owner(dragged);
@@ -100,9 +113,20 @@ export default function CollectionTree(props: Props) {
       onMoveCollections(arrayMove(ids, ids.indexOf(source.id), ids.indexOf(destination.id)));
       return;
     }
+    const end = destination.requests.length - (destination === source ? 1 : 0);
     const index = destination.requests.findIndex((item) => requestKey(item.id) === overKey);
+    const folder = folderOwner(destination, overKey);
+    if (folder !== undefined) {
+      onMoveRequest(draggedRequest, destination.id, end, folder);
+      return;
+    }
     if (index < 0 && destination === source) return;
-    onMoveRequest(draggedRequest, destination.id, index < 0 ? destination.requests.length : index);
+    onMoveRequest(
+      draggedRequest,
+      destination.id,
+      index < 0 ? end : index,
+      destination.requests[index]?.folder ?? '',
+    );
   }
 
   return (
@@ -165,7 +189,7 @@ export default function CollectionTree(props: Props) {
                   <ActionsMenu label={label} actions={actions} />
                 </Stack>
                 <Collapse in={expanded && !movingCollections} timeout={DURATION} unmountOnExit>
-                  {collection.requests.length === 0 ? (
+                  {collection.requests.length === 0 && foldersOf(collection).length === 0 ? (
                     <Typography variant="body2" sx={{ pl: 4, py: 0.5, color: 'text.secondary' }}>
                       {t('collections.no_requests')}
                     </Typography>
@@ -175,17 +199,37 @@ export default function CollectionTree(props: Props) {
                       strategy={verticalListSortingStrategy}
                     >
                       <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
-                        {collection.requests.map((request, position) => (
-                          <RequestRow
-                            key={request.id}
-                            request={request}
-                            active={request.id === props.activeRequestId}
-                            marked={foreign === requestKey(request.id)}
-                            actions={props.requestActions(collection, position)}
-                            onOpen={() => props.onOpen(request)}
-                            openMenu={openMenu}
-                          />
-                        ))}
+                        {treeRows(collection, collapsed).map((row) =>
+                          row.kind === 'folder' ? (
+                            <FolderRow
+                              key={row.path}
+                              id={folderKey(collection.id, row.path)}
+                              name={row.name}
+                              depth={row.depth}
+                              expanded={!collapsed.has(folderKey(collection.id, row.path))}
+                              marked={
+                                dragged !== null && target === folderKey(collection.id, row.path)
+                              }
+                              actions={props.folderActions(collection, row.path)}
+                              onToggle={() => toggle(folderKey(collection.id, row.path))}
+                              openMenu={openMenu}
+                            />
+                          ) : (
+                            <RequestRow
+                              key={row.request.id}
+                              request={row.request}
+                              depth={row.depth}
+                              active={row.request.id === props.activeRequestId}
+                              marked={foreign === requestKey(row.request.id)}
+                              actions={props.requestActions(
+                                collection,
+                                collection.requests.indexOf(row.request),
+                              )}
+                              onOpen={() => props.onOpen(row.request)}
+                              openMenu={openMenu}
+                            />
+                          ),
+                        )}
                       </Box>
                     </SortableContext>
                   )}
@@ -242,7 +286,57 @@ function SortableItem(props: { id: string; marked: boolean; children: ReactNode 
   );
 }
 
+type FolderRowProps = {
+  id: string;
+  name: string;
+  depth: number;
+  expanded: boolean;
+  marked: boolean;
+  actions: MenuAction[];
+  onToggle: () => void;
+  openMenu: ReturnType<typeof useContextMenu>['openMenu'];
+};
+
+function FolderRow(props: FolderRowProps) {
+  const { id, name, depth, expanded, marked, actions, onToggle, openMenu } = props;
+  const { t } = useTranslation();
+  const { setNodeRef } = useDroppable({ id });
+  const label = `${t('common.actions')}: ${name}`;
+  return (
+    <Stack
+      component="li"
+      direction="row"
+      ref={setNodeRef}
+      onContextMenu={(event) => openMenu(event, label, actions)}
+      sx={{
+        alignItems: 'center',
+        borderRadius: 1,
+        boxShadow: marked ? 'inset 0 0 0 2px var(--template-palette-primary-main)' : 'none',
+      }}
+    >
+      <ButtonBase aria-expanded={expanded} onClick={onToggle} sx={[rowSx, { pl: indent(depth) }]}>
+        <ExpandMoreRoundedIcon
+          sx={{
+            fontSize: 18,
+            flexShrink: 0,
+            rotate: expanded ? '0deg' : '-90deg',
+            transition: `rotate ${DURATION}ms ${EASING}`,
+          }}
+        />
+        <FolderRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+        <Box component="span" sx={ellipsis}>
+          {name}
+        </Box>
+      </ButtonBase>
+      <ActionsMenu label={label} actions={actions} />
+    </Stack>
+  );
+}
+
+const indent = (depth: number) => 3.5 + depth * 2;
+
 type RequestRowProps = {
+  depth: number;
   request: RequestSummary;
   active: boolean;
   marked: boolean;
@@ -251,7 +345,8 @@ type RequestRowProps = {
   openMenu: ReturnType<typeof useContextMenu>['openMenu'];
 };
 
-function RequestRow({ request, active, marked, actions, onOpen, openMenu }: RequestRowProps) {
+function RequestRow(props: RequestRowProps) {
+  const { request, depth, active, marked, actions, onOpen, openMenu } = props;
   const { t } = useTranslation();
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: requestKey(request.id),
@@ -286,7 +381,7 @@ function RequestRow({ request, active, marked, actions, onOpen, openMenu }: Requ
         onClick={onOpen}
         sx={[
           rowSx,
-          { pl: 3.5, transition: `background-color ${DURATION}ms ease-out` },
+          { pl: indent(depth), transition: `background-color ${DURATION}ms ease-out` },
           active && { '&, &:hover': { bgcolor: 'action.selected' } },
         ]}
       >

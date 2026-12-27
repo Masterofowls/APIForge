@@ -44,6 +44,15 @@ export default function OptionsEditor({ options, onChange }: Props) {
         }
       />
       <FormControlLabel
+        label={t('requests.use_cookies')}
+        control={
+          <Switch
+            checked={options.use_cookies}
+            onChange={(event) => onChange({ ...options, use_cookies: event.target.checked })}
+          />
+        }
+      />
+      <FormControlLabel
         label={t('requests.verify_tls')}
         control={
           <Switch

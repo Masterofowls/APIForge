@@ -37,6 +37,32 @@ class _Problem(Exception):
 _ABSENT = object()
 
 
+def extract(source: str, path: str, response: AssertedResponse) -> str | None:
+    """The text of one value of the response, None when it is not there."""
+    match source:
+        case "status":
+            return str(response.status_code)
+        case "body":
+            return response.body if response.body_encoding == "text" else None
+        case "header":
+            found = [v for k, v in response.headers if k.lower() == path.strip().lower()]
+            return found[0] if found else None
+        case "cookie":
+            for key, value in response.headers:
+                name, _, rest = value.partition("=")
+                if key.lower() == "set-cookie" and name.strip() == path.strip():
+                    return rest.partition(";")[0]
+            return None
+    try:
+        matches = jsonpath.findall(path.strip(), json.loads(response.body))
+    except ValueError, JSONPathError:
+        return None
+    if not matches:
+        return None
+    value = matches[0] if len(matches) == 1 else matches
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+
+
 def filter_json(path: str, body: str) -> str | None:
     """Returns the matching part as indented JSON, None when nothing matches."""
     try:

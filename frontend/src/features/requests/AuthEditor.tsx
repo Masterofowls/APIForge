@@ -5,8 +5,9 @@ import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import type { Collection, RequestAuth } from '../../shared/api/types';
 import VariableField from '../environments/VariableField';
+import OAuthFields from './OAuthFields';
 
-const TYPES: RequestAuth['type'][] = ['none', 'bearer', 'basic', 'api_key'];
+const TYPES: RequestAuth['type'][] = ['none', 'bearer', 'basic', 'api_key', 'oauth2'];
 
 type Props = {
   auth: RequestAuth;
@@ -76,6 +77,7 @@ export default function AuthEditor({ auth, onChange, collection }: Props) {
           </TextField>
         </>
       )}
+      {auth.type === 'oauth2' && <OAuthFields auth={auth} onChange={onChange} />}
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {describe()}
       </Typography>

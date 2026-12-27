@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -6,7 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.errors import AppError
 from app.database.models import Collection, Environment, new_id
-from app.engine.variables import PLACEHOLDER, Variables
+from app.engine.variables import PLACEHOLDER, Variables, is_sensitive
 from app.modules.environments.schemas import (
     EnvironmentOut,
     VariableInput,
@@ -119,6 +120,36 @@ def rename_variable(session: Session, project_id: str, old: str, new: str) -> Va
                 request.spec = spec
                 changed.requests += 1
     return changed
+
+
+def save_changes(
+    session: Session, environment_id: str | None, changes: dict[str, str | None]
+) -> None:
+    """Writes what requests and scripts have set into the environment."""
+    environment = session.get(Environment, environment_id) if environment_id else None
+    if environment is None or not changes:
+        return
+    pending = dict(changes)
+    variables = []
+    for item in environment.variables:
+        if item["enabled"] and item["key"] in pending:
+            value = pending.pop(item["key"])
+            if value is None:
+                continue
+            item = {**item, "value": value}
+        variables.append(item)
+    for key, value in pending.items():
+        if value is not None and re.fullmatch(r"[\w.-]{1,200}", key):
+            variables.append(
+                {
+                    "id": new_id(),
+                    "key": key,
+                    "value": value,
+                    "secret": is_sensitive(key),
+                    "enabled": True,
+                }
+            )
+    environment.variables = variables
 
 
 def load_variables(

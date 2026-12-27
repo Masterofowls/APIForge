@@ -10,6 +10,8 @@ import threading
 import uvicorn
 from pydantic import ValidationError
 
+from app import cli
+from app.core.command import write_command
 from app.core.config import Settings
 from app.core.previous import import_previous_data
 from app.main import create_app
@@ -40,6 +42,9 @@ def _read_shell_variables() -> None:
 
 
 def main() -> int:
+    # The same executable is the `apiforge` command of the terminal.
+    if sys.argv[1:2] == ["cli"]:
+        return cli.main(sys.argv[2:])
     logging.basicConfig(
         level=logging.INFO,
         stream=sys.stderr,
@@ -60,6 +65,7 @@ def main() -> int:
     if settings.database_url is None:
         import_previous_data(settings.data_dir)
 
+    write_command(settings.data_dir / "bin")
     app = create_app(settings)
     config = uvicorn.Config(app, log_config=None, access_log=False, timeout_graceful_shutdown=2)
     server = BackendServer(config)

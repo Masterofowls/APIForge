@@ -28,6 +28,9 @@ class ImportedCollection:
     requests: list[tuple[str, RequestSpec]] = field(default_factory=list)
     variables: list[dict[str, Any]] = field(default_factory=list)
     warnings: Counter[str] = field(default_factory=Counter)
+    folders: list[str] = field(default_factory=list)
+    # Index of a request to the folder it lies in.
+    folder_of: dict[int, str] = field(default_factory=dict)
 
 
 def _text(value: Any) -> str:
@@ -86,6 +89,24 @@ def _auth(value: Any, warnings: Counter[str]) -> dict[str, Any]:
         case "basic":
             return {
                 "type": "basic",
+                "username": _text(options.get("username")),
+                "password": _text(options.get("password")),
+            }
+        case "oauth2":
+            grants = {
+                "client_credentials": "client_credentials",
+                "password_credentials": "password",
+                "password": "password",
+            }
+            return {
+                "type": "oauth2",
+                "token": _text(options.get("accessToken")),
+                "token_url": _text(options.get("accessTokenUrl")),
+                "auth_url": _text(options.get("authUrl")),
+                "client_id": _text(options.get("clientId")),
+                "client_secret": _text(options.get("clientSecret")),
+                "scope": _text(options.get("scope")),
+                "grant": grants.get(_text(options.get("grant_type")), "authorization_code"),
                 "username": _text(options.get("username")),
                 "password": _text(options.get("password")),
             }
@@ -151,6 +172,18 @@ def _url(value: Any) -> tuple[str, list[dict[str, Any]], list[dict[str, Any]]]:
     return raw, params, _pairs(value.get("variable"))
 
 
+def _scripts(events: Any) -> dict[str, str]:
+    scripts = {}
+    for event in _dicts(events):
+        key = {"prerequest": "pre", "test": "post"}.get(event.get("listen"))
+        script = event.get("script")
+        if key and isinstance(script, dict):
+            lines = script.get("exec")
+            text = "\n".join(map(_text, lines)) if isinstance(lines, list) else _text(lines)
+            scripts[key] = text[:100_000]
+    return scripts
+
+
 def parse_environment(document: dict[str, Any]) -> ImportedEnvironment | None:
     """Return None when the document is not an exported environment or a set of globals."""
     if isinstance(document.get("environment"), dict):
@@ -172,10 +205,12 @@ def parse_collection(document: dict[str, Any]) -> ImportedCollection:
     result = ImportedCollection(name=_text(info.get("name")).strip()[:200] or "Postman")
     result.variables = _variables(document.get("variable"))
     if document.get("event"):
+        # Scripts of a whole collection have no place here.
         result.warnings["scripts_skipped"] += 1
     if document.get("auth"):
         result.auth = _auth(document["auth"], result.warnings)
     _collect(document["item"], "", None, result, 0)
+    result.folders = [path for path in result.folders if path]
     return result
 
 
@@ -183,11 +218,14 @@ def _collect(items: Any, prefix: str, auth: Any, result: ImportedCollection, dep
     if depth > MAX_DEPTH:
         raise AppError(422, "unsupported_import", "Folders are nested too deeply")
     for item in _dicts(items):
-        name = f"{prefix}{_text(item.get('name')).strip() or 'Request'}"
-        if item.get("event"):
-            result.warnings["scripts_skipped"] += 1
+        name = _text(item.get("name")).strip() or "Request"
         if "item" in item:
-            _collect(item["item"], f"{name} / ", item.get("auth") or auth, result, depth + 1)
+            if item.get("event"):
+                result.warnings["scripts_skipped"] += 1
+            folder = name.replace("/", "-")[:70]
+            path = f"{prefix}/{folder}" if prefix else folder
+            result.folders.append(path)
+            _collect(item["item"], path, item.get("auth") or auth, result, depth + 1)
             continue
         request = item.get("request")
         if isinstance(request, str):
@@ -206,11 +244,14 @@ def _collect(items: Any, prefix: str, auth: Any, result: ImportedCollection, dep
                     "headers": _pairs(request.get("header")),
                     "auth": _auth(request.get("auth") or auth, result.warnings),
                     "body": _body(request.get("body"), result.warnings),
+                    "scripts": _scripts(item.get("event")),
                 }
             )
         except ValidationError:
             result.warnings["requests_skipped"] += 1
             continue
+        if prefix:
+            result.folder_of[len(result.requests)] = prefix
         result.requests.append((name[:200], spec))
 
 
@@ -235,6 +276,17 @@ def _export_auth(auth: Auth) -> dict[str, Any] | None:
         case "api_key":
             kind = "apikey"
             values = {"key": auth.key, "value": auth.value, "in": auth.placement}
+        case "oauth2":
+            kind = "oauth2"
+            values = {
+                "accessToken": auth.token,
+                "accessTokenUrl": auth.token_url,
+                "authUrl": auth.auth_url,
+                "clientId": auth.client_id,
+                "clientSecret": auth.client_secret,
+                "scope": auth.scope,
+                "grant_type": auth.grant,
+            }
     return {
         "type": kind,
         kind: [{"key": key, "value": value, "type": "string"} for key, value in values.items()],
@@ -272,10 +324,19 @@ def _export_body(spec: RequestSpec) -> dict[str, Any] | None:
 
 
 def build_collection(
-    name: str, requests: list[tuple[str, RequestSpec]], collection_auth: Auth | None = None
+    name: str,
+    requests: list[tuple[str, RequestSpec]],
+    collection_auth: Auth | None = None,
+    folders: list[str] | None = None,
+    folder_of: dict[int, str] | None = None,
 ) -> dict[str, Any]:
-    items = []
-    for request_name, spec in requests:
+    items: list[dict[str, Any]] = []
+    tree: dict[str, list[dict[str, Any]]] = {"": items}
+    for path in folders or []:
+        parent, _, title = path.rpartition("/")
+        tree[path] = []
+        tree.setdefault(parent, items).append({"name": title, "item": tree[path]})
+    for index, (request_name, spec) in enumerate(requests):
         base, _, inline = spec.url.partition("?")
         query = [
             {"key": key, "value": value}
@@ -293,7 +354,15 @@ def build_collection(
             request["auth"] = auth
         if body := _export_body(spec):
             request["body"] = body
-        items.append({"name": request_name, "request": request, "response": []})
+        item: dict[str, Any] = {"name": request_name, "request": request, "response": []}
+        events = [
+            {"listen": listen, "script": {"type": "text/javascript", "exec": text.split("\n")}}
+            for listen, text in (("prerequest", spec.scripts.pre), ("test", spec.scripts.post))
+            if text.strip()
+        ]
+        if events:
+            item["event"] = events
+        tree.get((folder_of or {}).get(index, ""), items).append(item)
     document: dict[str, Any] = {"info": {"name": name, "schema": SCHEMA}, "item": items}
     if collection_auth and (auth := _export_auth(collection_auth)):
         document["auth"] = auth

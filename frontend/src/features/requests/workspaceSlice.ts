@@ -7,6 +7,8 @@ export type RequestTab = {
   projectId: string;
   requestId: string | null;
   collectionId: string | null;
+  /** Where a new request is going to be saved. */
+  folder?: string;
   name: string;
   saved: RequestSpec | null;
   draft: RequestSpec;
@@ -78,7 +80,12 @@ const workspaceSlice = createSlice({
     draftCreated: {
       prepare: (
         projectId: string,
-        options: { collectionId?: string; name?: string; spec?: RequestSpec } = {},
+        options: {
+          collectionId?: string;
+          folder?: string;
+          name?: string;
+          spec?: RequestSpec;
+        } = {},
       ) => ({ payload: { tabId: crypto.randomUUID(), projectId, ...options } }),
       reducer(
         state,
@@ -88,6 +95,7 @@ const workspaceSlice = createSlice({
           tabId: string;
           projectId: string;
           collectionId?: string;
+          folder?: string;
           name?: string;
           spec?: RequestSpec;
         }>,
@@ -97,6 +105,7 @@ const workspaceSlice = createSlice({
           projectId: payload.projectId,
           requestId: null,
           collectionId: payload.collectionId ?? null,
+          folder: payload.folder,
           name: payload.name ?? '',
           saved: null,
           draft: payload.spec ?? emptySpec(),

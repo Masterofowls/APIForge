@@ -15,6 +15,7 @@ import {
 } from '../../shared/api/api';
 import { errorText } from '../../shared/api/errors';
 import type { SavedRequest } from '../../shared/api/types';
+import { foldersOf } from '../workspace/folders';
 import type { RequestTab } from './workspaceSlice';
 
 const NEW_COLLECTION = 'new';
@@ -29,12 +30,15 @@ export default function SaveDialog({ tab, onSaved, onClose }: Props) {
   const [name, setName] = useState(tab.name);
   const [picked, setPicked] = useState(tab.collectionId ?? '');
   const [collectionName, setCollectionName] = useState('');
+  const [pickedFolder, setPickedFolder] = useState(tab.folder ?? '');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   const exists = collections.some((item) => item.id === picked);
   const target =
     exists || picked === NEW_COLLECTION ? picked : (collections[0]?.id ?? NEW_COLLECTION);
+  const folders = foldersOf(collections.find((item) => item.id === target));
+  const folder = folders.includes(pickedFolder) ? pickedFolder : '';
   const complete = name.trim() && (target !== NEW_COLLECTION || collectionName.trim());
 
   async function handleSubmit(event: FormEvent) {
@@ -55,6 +59,7 @@ export default function SaveDialog({ tab, onSaved, onClose }: Props) {
           collection_id: collectionId,
           name: name.trim(),
           spec: tab.draft,
+          folder,
         }).unwrap(),
       );
       onClose();
@@ -91,6 +96,22 @@ export default function SaveDialog({ tab, onSaved, onClose }: Props) {
             ))}
             <MenuItem value={NEW_COLLECTION}>{t('collections.new')}</MenuItem>
           </TextField>
+          {folders.length > 0 && (
+            <TextField
+              select
+              label={t('folders.folder')}
+              value={folder}
+              onChange={(event) => setPickedFolder(event.target.value)}
+              slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+            >
+              <MenuItem value="">{t('folders.root')}</MenuItem>
+              {folders.map((path) => (
+                <MenuItem key={path} value={path}>
+                  {path}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
           {target === NEW_COLLECTION && (
             <TextField
               required

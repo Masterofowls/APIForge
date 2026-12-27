@@ -18,12 +18,15 @@ import CreateVariableDialog from '../environments/CreateVariableDialog';
 import { useEnvironment } from '../environments/useEnvironment';
 import { useSuggestions } from '../environments/useSuggestions';
 import PreviewDialog from './PreviewDialog';
+import { requestProblems } from './problems';
 import { isCurl, METHODS, missingVariables, nameFromUrl, sentText } from './spec';
 import { draftChanged, draftCreated, isDirty, type RequestTab } from './workspaceSlice';
 
 type Props = {
   tab: RequestTab;
   pending: boolean;
+  /** Set for a request that needs an open connection. */
+  connection: 'closed' | 'open' | null;
   onSend: () => void;
   onStop: () => void;
   onSave: () => void;
@@ -39,15 +42,27 @@ const bareField = {
   },
 };
 
-export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Props) {
+const PROTOCOLS: Record<string, RequestSpec['protocol']> = { WS: 'websocket', GRPC: 'grpc' };
+
+export default function RequestBar(props: Props) {
+  const { tab, pending, connection, onSend, onStop, onSave } = props;
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { selected } = useEnvironment();
   const { draft } = tab;
   const change = (changes: Partial<RequestSpec>) =>
     dispatch(draftChanged({ tabId: tab.id, changes }));
+  const chosen =
+    draft.protocol === 'websocket' ? 'WS' : draft.protocol === 'grpc' ? 'GRPC' : draft.method;
+
+  function pickMethod(value: string) {
+    const protocol = PROTOCOLS[value] ?? 'http';
+    // Leaving WebSocket or gRPC must not keep their name as an HTTP method.
+    change({ protocol, method: value });
+  }
   const known = new Set(selected?.variables.filter((item) => item.enabled).map((item) => item.key));
   const missing = missingVariables(sentText(draft), known);
+  const problems = requestProblems(draft);
   const { notify, notifyError } = useNotify();
   const [parseCurl] = useParseCurlMutation();
   const [previewing, setPreviewing] = useState(false);
@@ -96,8 +111,8 @@ export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Pro
       <TextField
         select
         size="small"
-        value={draft.method}
-        onChange={(event) => change({ method: event.target.value })}
+        value={chosen}
+        onChange={(event) => pickMethod(event.target.value)}
         slotProps={{ htmlInput: { 'aria-label': t('requests.method') } }}
         sx={[
           bareField,
@@ -108,13 +123,13 @@ export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Pro
               fontFamily: monoFamily,
               fontWeight: 700,
               fontSize: 14,
-              ...methodColor(draft.method)(theme),
+              ...methodColor(chosen)(theme),
             },
             '& .MuiSelect-select:focus-visible': { bgcolor: 'action.selected' },
           }),
         ]}
       >
-        {(METHODS.includes(draft.method) ? METHODS : [...METHODS, draft.method]).map((method) => (
+        {[...new Set([...METHODS, 'WS', 'GRPC', chosen])].map((method) => (
           <MenuItem
             key={method}
             value={method}
@@ -148,6 +163,7 @@ export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Pro
       {suggestions.popup}
       <IconButton
         size="small"
+        style={{ display: draft.protocol === 'http' ? undefined : 'none' }}
         aria-label={t('requests.preview')}
         title={t('requests.preview')}
         disabled={!draft.url.trim()}
@@ -159,7 +175,11 @@ export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Pro
       <Button onClick={onSave} disabled={!isDirty(tab) && !!tab.requestId}>
         {t('common.save')}
       </Button>
-      {pending ? (
+      {connection === 'open' ? (
+        <Button variant="outlined" color="error" onClick={onStop} sx={{ minWidth: 96 }}>
+          {t('streams.disconnect')}
+        </Button>
+      ) : pending ? (
         <Button variant="outlined" color="error" onClick={onStop} sx={{ minWidth: 96 }}>
           {t('requests.stop')}
         </Button>
@@ -170,7 +190,7 @@ export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Pro
           disabled={!draft.url.trim()}
           sx={{ minWidth: 96 }}
         >
-          {t('requests.send')}
+          {t(connection ? 'streams.connect' : 'requests.send')}
         </Button>
       )}
       {missing.length > 0 && (
@@ -192,6 +212,25 @@ export default function RequestBar({ tab, pending, onSend, onStop, onSave }: Pro
             <Button key={name} size="small" onClick={() => setCreating(name)}>
               {t('environments.create_variable', { name })}
             </Button>
+          ))}
+        </Box>
+      )}
+      {problems.length > 0 && (
+        <Box
+          component="ul"
+          aria-label={t('lint.title')}
+          aria-live="polite"
+          sx={{ order: 3, width: '100%', m: 0, px: 1, listStyle: 'none' }}
+        >
+          {problems.slice(0, 4).map((problem) => (
+            <Typography
+              key={`${problem.code} ${problem.name}`}
+              component="li"
+              variant="body2"
+              sx={{ color: 'warning.main', overflowWrap: 'anywhere' }}
+            >
+              {t(`lint.${problem.code}`, { name: problem.name })}
+            </Typography>
           ))}
         </Box>
       )}

@@ -58,6 +58,8 @@ class Collection(Base):
     position: Mapped[int] = mapped_column(default=0)
     auth: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
     color: Mapped[str | None] = mapped_column(String(20))
+    # Paths such as "Orders/Admin"; a folder may be empty.
+    folders: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     icon: Mapped[str | None] = mapped_column(String(20))
     requests: Mapped[list[SavedRequest]] = relationship(
         order_by="SavedRequest.position", passive_deletes=True, cascade="all, delete-orphan"
@@ -72,9 +74,19 @@ class SavedRequest(Base):
         ForeignKey("collections.id", ondelete="CASCADE"), index=True
     )
     name: Mapped[str] = mapped_column(String(300))
+    folder: Mapped[str | None] = mapped_column(String(600))
     position: Mapped[int] = mapped_column(default=0)
     method: Mapped[str] = mapped_column(String(20))
     spec: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class Setting(Base):
+    """Settings of the program and the cookie jars of projects."""
+
+    __tablename__ = "settings"
+
+    key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    value: Mapped[Any] = mapped_column(JSON)
 
 
 class Environment(Base):
@@ -164,5 +176,7 @@ class RunResult(Base):
     status_code: Mapped[int | None]
     duration_ms: Mapped[float] = mapped_column(default=0)
     passed: Mapped[bool]
+    # The data row of the run, counted from 1.
+    iteration: Mapped[int | None]
     error: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     assertions: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)

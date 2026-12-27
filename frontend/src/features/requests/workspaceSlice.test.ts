@@ -18,6 +18,7 @@ import reducer, {
 const request = (id: string, url = 'http://x'): SavedRequest => ({
   id,
   collection_id: 'c',
+  folder: null,
   name: id,
   method: 'GET',
   spec: { ...emptySpec(), url },

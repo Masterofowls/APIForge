@@ -147,13 +147,22 @@ def import_document(
             warnings=[],
         )
     name, auth, requests, variables, warnings = _read_collection(document, source_url)
+    tree = None if is_openapi(document) else parse_collection(document)
+    folder_of = tree.folder_of if tree else {}
     collection = Collection(
         project_id=project_id,
         name=name,
         auth=auth,
+        folders=tree.folders if tree else None,
         position=next_collection_position(session, project_id),
         requests=[
-            SavedRequest(name=title, method=spec.method, spec=spec.model_dump(), position=position)
+            SavedRequest(
+                name=title,
+                method=spec.method,
+                spec=spec.model_dump(),
+                position=position,
+                folder=folder_of.get(position),
+            )
             for position, (title, spec) in enumerate(requests)
         ],
     )

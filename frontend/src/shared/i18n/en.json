@@ -223,7 +223,14 @@
     "auth_inherit": "Same as collection",
     "auth_inherit_draft": "This request is not in a collection yet, so it is sent without authorization.",
     "auth_inherit_none": "“{{name}}” has no authorization. Add it in the collection menu.",
-    "auth_inherit_text": "Uses the authorization of “{{name}}”: {{type}}."
+    "auth_inherit_text": "Uses the authorization of “{{name}}”: {{type}}.",
+    "captures": "From response",
+    "scripts": "Scripts",
+    "use_cookies": "Store and send cookies",
+    "auth_oauth2": "OAuth 2.0",
+    "operation": "Operation",
+    "grpc": "gRPC",
+    "format_failed_xml": "This does not look like XML. Check the tags."
   },
   "assertions": {
     "add": "Add check",
@@ -256,7 +263,9 @@
     "problem_invalid_json_path": "The JSONPath is invalid",
     "problem_binary_body": "The response contains binary data",
     "problem_not_a_number": "Only numbers can be compared",
-    "problem_value_absent": "The response has no such value"
+    "problem_value_absent": "The response has no such value",
+    "capture": "Variable {{name}}",
+    "problem_value_not_found": "The value is not in the response"
   },
   "response": {
     "title": "Response",
@@ -290,7 +299,9 @@
     "compare": "Compare with previous",
     "filter": "JSONPath filter",
     "filter_apply": "Apply",
-    "filter_empty": "Nothing found at this path"
+    "filter_empty": "Nothing found at this path",
+    "captured": "Saved variables: {{names}}",
+    "console": "Script output"
   },
   "environments": {
     "label": "Environment",
@@ -334,7 +345,11 @@
     "no_checks": "No checks, the status code was used.",
     "result_passed": "Passed",
     "result_failed": "Failed",
-    "waiting": "Waiting for the first result…"
+    "waiting": "Waiting for the first result…",
+    "data_choose": "Data file",
+    "data_hint": "CSV or JSON: the collection runs once per row, and the values are available as {{example}}.",
+    "data_too_large": "The file is over 1.5 MB. Choose a smaller one.",
+    "iteration": "Row {{number}}"
   },
   "samples": {
     "run": "Run sample tests",
@@ -418,7 +433,25 @@
     "github_login_failed": "The GitHub sign-in did not start.",
     "github_no_backup": "There is no backup in your Gists.",
     "github_backup_too_large": "The backup is larger than 10 MB and does not fit a Gist.",
-    "github_no_keyring": "The system password store is not available, so the token cannot be kept."
+    "github_no_keyring": "The system password store is not available, so the token cannot be kept.",
+    "script_failed": "The script failed. {{message}}",
+    "oauth_failed": "The OAuth token was not received. {{message}}",
+    "certificate_unreadable": "A certificate file cannot be read. Check the network settings.",
+    "stream_only": "Open a connection for this request.",
+    "no_reflection": "The server does not list its methods. Add .proto files.",
+    "invalid_proto": "The .proto files do not compile: check the syntax and imports.",
+    "unknown_method": "There is no such method. Load the methods again.",
+    "invalid_message": "The message does not fit the method. {{message}}",
+    "duplicate_folder": "There is such a folder already.",
+    "invalid_data": "The data file cannot be read: use CSV with a header line or a JSON list of objects.",
+    "run_too_large": "The run has too many requests. Use a smaller data file.",
+    "not_a_stream": "This request has one response. Send it.",
+    "stream_closed": "The connection is already closed.",
+    "stream_busy": "Too many messages are waiting to be sent.",
+    "too_many_streams": "Too many connections are open. Close some.",
+    "invalid_sync": "The copy on GitHub cannot be read. Your data was not changed.",
+    "sync_running": "A sync is already running.",
+    "sync_busy": "Another computer is syncing right now. Try again later."
   },
   "compare": {
     "title": "Compare responses",
@@ -494,7 +527,9 @@
   "settings": {
     "appearance": "Appearance",
     "program": "Program",
-    "data": "Data"
+    "data": "Data",
+    "network": "Network",
+    "cookies": "Cookies"
   },
   "terminal": {
     "title": "Terminal",
@@ -567,5 +602,153 @@
     "truncated": "Not all files of the repository are shown.",
     "account": "Account",
     "backup": "Backup to Gist"
+  },
+  "oauth": {
+    "grant": "Grant type",
+    "grant_client_credentials": "Client credentials",
+    "grant_password": "Password",
+    "grant_authorization_code": "Authorization code with PKCE",
+    "token_url": "Token URL",
+    "auth_url": "Authorization URL",
+    "client_id": "Client ID",
+    "client_secret": "Client secret",
+    "scope": "Scope",
+    "redirect_port": "Redirect port",
+    "redirect_hint": "Register the redirect address {{uri}} with the provider",
+    "token": "Access token",
+    "refresh_token": "Refresh token",
+    "get": "Get token",
+    "sign_in": "Sign in with browser",
+    "cancel": "Cancel sign-in",
+    "waiting": "Finish signing in in the browser…",
+    "received": "Token received.",
+    "failed": "The token was not received: {{reason}}",
+    "auto_hint": "When the token is empty, APIForge gets it before sending. Browser sign-in is done by hand."
+  },
+  "captures": {
+    "empty": "Save values from a response into variables, such as a token after sign-in.",
+    "add": "Add variable",
+    "variable": "Variable name",
+    "source": "Source",
+    "source_json_path": "JSON value",
+    "source_header": "Header",
+    "source_cookie": "Cookie",
+    "source_status": "Status code",
+    "source_body": "Whole body",
+    "path_json_path": "$.token",
+    "path_header": "X-Request-Id",
+    "path_cookie": "session",
+    "path": "What to take",
+    "enable": "Enable row {{row}}",
+    "delete": "Delete row {{row}}",
+    "no_environment": "No environment is selected, so the values will not be stored."
+  },
+  "scripts": {
+    "pre": "Before the request",
+    "post": "After the response",
+    "hint": "JavaScript. pm.environment, pm.test, pm.expect, pm.response, pm.request.headers and console.log are available. Scripts have no network or file access."
+  },
+  "folders": {
+    "new": "New folder",
+    "rename": "Rename folder",
+    "delete": "Delete folder",
+    "delete_text": "The folder “{{name}}” will be deleted with the requests in it.",
+    "move_to": "Move to folder “{{name}}”",
+    "move_out": "Move out of the folder",
+    "folder": "Folder",
+    "root": "No folder"
+  },
+  "network": {
+    "proxy": "Proxy",
+    "proxy_system": "System settings",
+    "proxy_none": "No proxy",
+    "proxy_custom": "Custom",
+    "proxy_url": "Proxy address",
+    "no_proxy": "Skip the proxy for",
+    "ca_file": "CA certificate file",
+    "path_hint": "Full path of a PEM file on this computer",
+    "certificates": "Client certificates",
+    "host": "Host",
+    "cert_file": "Certificate file",
+    "key_file": "Key file",
+    "passphrase": "Key passphrase",
+    "add_certificate": "Add certificate",
+    "delete_certificate": "Delete certificate {{row}}",
+    "check": "Check the connection",
+    "check_url": "Address to check",
+    "step_proxy": "Proxy",
+    "step_dns": "Host name",
+    "step_tcp": "Port",
+    "step_tls": "Certificate",
+    "step_ok": "Passed",
+    "step_failed": "Failed",
+    "offline": "There is no network connection. Requests to this computer still work."
+  },
+  "cookies": {
+    "empty": "Cookies appear here after servers answer.",
+    "delete": "Delete cookie {{name}}",
+    "delete_all": "Delete all"
+  },
+  "streams": {
+    "title": "Connection",
+    "idle": "Press Connect to open the connection.",
+    "connecting": "Connecting…",
+    "open": "The connection is open.",
+    "closed": "The connection is closed.",
+    "messages": "Messages",
+    "message": "Message",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "end": "Finish sending",
+    "kind_open": "Opened",
+    "kind_sent": "Sent",
+    "kind_received": "Received",
+    "kind_error": "Error",
+    "kind_closed": "Closed"
+  },
+  "grpc": {
+    "load": "Load methods",
+    "hint": "Without .proto files the list comes from the server by reflection. Address: host:port or grpcs://host:port.",
+    "method": "Service method",
+    "kind_unary": "unary",
+    "kind_server": "server stream",
+    "kind_client": "client stream",
+    "kind_bidi": "bidirectional",
+    "example": "Insert an example message"
+  },
+  "lint": {
+    "title": "Possible mistakes in the request",
+    "syntax": "Syntax error",
+    "trailing_comma": "Extra comma before the closing bracket",
+    "single_quotes": "JSON strings use double quotes",
+    "comment": "JSON has no comments",
+    "unquoted_key": "The field name needs double quotes",
+    "open_variable": "A variable is not closed: it needs “}}”",
+    "url_space": "The address contains a space",
+    "url_slashes": "The scheme must be followed by “://”",
+    "url_scheme": "The scheme “{{name}}” does not fit this protocol",
+    "url_invalid": "The address cannot be parsed: check the host and port",
+    "header_name": "Invalid characters in the header name “{{name}}”",
+    "header_twice": "The header “{{name}}” is listed twice",
+    "header_newline": "A line break in the value of header “{{name}}”",
+    "auth_twice": "The Authorization header conflicts with the chosen authorization",
+    "bearer_twice": "“Bearer” is added for you, remove it from the token",
+    "body_json": "The body is not valid JSON",
+    "message_json": "The message is not valid JSON",
+    "body_xml": "The body is not valid XML",
+    "graphql_brackets": "The brackets of the GraphQL query do not match",
+    "graphql_variables": "GraphQL variables must be a JSON object",
+    "body_with_get": "Many servers ignore the body of a {{name}} request",
+    "content_type": "The body is JSON but Content-Type is {{name}}"
+  },
+  "sync": {
+    "title": "Sync",
+    "text": "Projects, collections, requests and environments stay the same on all your computers. They are kept in a secret gist: anyone with its link can read it. Secret variables, authorization passwords and tokens, history and cookies are not uploaded.",
+    "auto": "Sync at start and every 5 minutes",
+    "now": "Sync now",
+    "last": "Last sync: {{date}}",
+    "never": "This computer has not synced yet.",
+    "done": "Synced. Changes received: {{received}}, sent: {{sent}}.",
+    "conflicts": "Synced. Changed in two places: {{conflicts}}. Your version was kept; for requests and environments the other one is saved as a “(GitHub)” copy."
   }
 }

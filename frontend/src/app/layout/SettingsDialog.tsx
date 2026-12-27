@@ -13,6 +13,8 @@ import DesktopSettings from '../../features/desktop/DesktopSettings';
 import UpdateDialog from '../../features/desktop/UpdateDialog';
 import { useFoundUpdate } from '../../features/desktop/foundUpdate';
 import BackupDialog from '../../features/workspace/BackupDialog';
+import CookieList from '../../features/network/CookieList';
+import NetworkSettingsForm from '../../features/network/NetworkSettingsForm';
 import LanguageSelect from './LanguageSelect';
 import ThemeSelect from './ThemeSelect';
 import { appearSx } from '../../shared/ui/motion';
@@ -27,7 +29,7 @@ export default function SettingsDialog({ onClose }: Props) {
   const [updateOpen, setUpdateOpen] = useState(false);
   const found = useFoundUpdate();
   const desktop = window.desktop;
-  const sections = ['appearance', ...(desktop ? ['program'] : []), 'data'];
+  const sections = ['appearance', ...(desktop ? ['program'] : []), 'network', 'cookies', 'data'];
   return (
     <Dialog open fullWidth maxWidth="md" onClose={onClose} aria-labelledby="settings-title">
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', p: 2 }}>
@@ -50,8 +52,21 @@ export default function SettingsDialog({ onClose }: Props) {
             <Tab key={name} value={name} label={t(`settings.${name}`)} />
           ))}
         </Tabs>
-        <Box key={section} role="tabpanel" sx={{ ...appearSx, flexGrow: 1, px: 3, pb: 3, pt: 1 }}>
-          <Stack sx={{ gap: 2, maxWidth: 360 }}>
+        <Box
+          key={section}
+          role="tabpanel"
+          sx={{
+            ...appearSx,
+            flexGrow: 1,
+            minWidth: 0,
+            maxHeight: '70dvh',
+            overflow: 'auto',
+            px: 3,
+            pb: 3,
+            pt: 1,
+          }}
+        >
+          <Stack sx={{ gap: 2, maxWidth: 420 }}>
             {section === 'appearance' && (
               <>
                 <ThemeSelect />
@@ -65,6 +80,8 @@ export default function SettingsDialog({ onClose }: Props) {
                 onUpdates={() => setUpdateOpen(true)}
               />
             )}
+            {section === 'network' && <NetworkSettingsForm />}
+            {section === 'cookies' && <CookieList />}
             {section === 'data' && (
               <Button variant="outlined" onClick={() => setBackupOpen(true)}>
                 {t('backup.title')}

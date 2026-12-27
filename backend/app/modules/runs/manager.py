@@ -2,18 +2,18 @@ import logging
 import threading
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 from sqlalchemy import update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import AppError
 from app.database.models import Run, RunResult
-from app.engine.executor import ExecutionResult, execute
+from app.engine.executor import ExecutionResult
 from app.engine.spec import RequestSpec
 from app.engine.variables import Variables
+from app.modules.environments.service import save_changes
+from app.modules.execution.sender import Sender
 from app.modules.execution.service import record_history
-from app.modules.files.service import file_lookup
 
 logger = logging.getLogger(__name__)
 
@@ -27,9 +27,9 @@ class RunItem:
 class RunManager:
     """Runs collections in background threads, one request at a time."""
 
-    def __init__(self, session_factory: sessionmaker[Session], files_dir: Path) -> None:
+    def __init__(self, session_factory: sessionmaker[Session], sender: Sender) -> None:
         self._session_factory = session_factory
-        self._find_file = file_lookup(session_factory, files_dir)
+        self._sender = sender
         self._active: dict[str, tuple[threading.Thread, threading.Event]] = {}
         self._lock = threading.Lock()
 
@@ -38,10 +38,20 @@ class RunManager:
             session.execute(update(Run).where(Run.status == "running").values(status="interrupted"))
             session.commit()
 
-    def start(self, run_id: str, project_id: str, items: list[RunItem], env: Variables) -> None:
+    def start(
+        self,
+        run_id: str,
+        project_id: str,
+        items: list[RunItem],
+        env: Variables,
+        environment_id: str | None,
+        rows: list[dict[str, str]] | None = None,
+    ) -> None:
         cancelled = threading.Event()
         thread = threading.Thread(
-            target=self._run, args=(run_id, project_id, items, env, cancelled), daemon=True
+            target=self._run,
+            args=(run_id, project_id, items, env, cancelled, environment_id, rows),
+            daemon=True,
         )
         with self._lock:
             self._active[run_id] = (thread, cancelled)
@@ -68,30 +78,55 @@ class RunManager:
         items: list[RunItem],
         variables: Variables,
         cancelled: threading.Event,
+        environment_id: str | None,
+        rows: list[dict[str, str]] | None,
     ) -> None:
         started = time.perf_counter()
         status = "interrupted"
         try:
             failed = 0
-            for position, item in enumerate(items):
+            plan = [
+                (iteration, row, item)
+                for iteration, row in enumerate(rows or [{}], start=1)
+                for item in items
+            ]
+            for position, (iteration, row, item) in enumerate(plan):
                 if cancelled.is_set():
                     break
-                passed = self._run_item(run_id, project_id, position, item, variables)
+                variables.overlay(row)
+                passed = self._run_item(
+                    run_id, project_id, position, item, variables, row, iteration if rows else None
+                )
                 if passed is None:
                     return
                 failed += not passed
+                self._keep(environment_id, variables)
             status = "cancelled" if cancelled.is_set() else "failed" if failed else "passed"
         except Exception:
             logger.exception("Run %s stopped unexpectedly", run_id)
         finally:
             self._finish(run_id, status, (time.perf_counter() - started) * 1000)
 
+    def _keep(self, environment_id: str | None, variables: Variables) -> None:
+        if variables.changes:
+            with self._session_factory() as session:
+                save_changes(session, environment_id, variables.changes)
+                session.commit()
+            variables.changes.clear()
+
     def _run_item(
-        self, run_id: str, project_id: str, position: int, item: RunItem, variables: Variables
+        self,
+        run_id: str,
+        project_id: str,
+        position: int,
+        item: RunItem,
+        variables: Variables,
+        row: dict[str, str],
+        iteration: int | None,
     ) -> bool | None:
         """Returns None when the run was deleted while it was in progress."""
         try:
-            result = execute(item.spec, variables, self._find_file)
+            result = self._sender.send(project_id, item.spec, variables, row)
         except AppError as exc:
             result = ExecutionResult(method=item.spec.method, url=item.spec.url)
             result.error = {"code": exc.code, "message": exc.message}
@@ -105,10 +140,11 @@ class RunManager:
                 RunResult(
                     run_id=run_id,
                     position=position,
+                    iteration=iteration,
                     request_name=item.name,
                     method=result.method,
                     url=variables.mask(result.url),
-                    status_code=result.status_code or None,
+                    status_code=None if result.error else result.status_code,
                     duration_ms=result.duration_ms,
                     passed=result.passed,
                     error=result.error,

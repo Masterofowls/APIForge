@@ -140,7 +140,7 @@ it('reorders requests and runs the collection', async () => {
   await user.click(screen.getByRole('button', { name: 'Коллекции' }));
   await user.click(await screen.findByRole('button', { name: 'Действия: Список' }));
   await user.click(screen.getByRole('menuitem', { name: 'Переместить ниже' }));
-  await waitFor(() => expect(calls).toEqual([{ collection_id: 'c', position: 1 }]));
+  await waitFor(() => expect(calls).toEqual([{ collection_id: 'c', position: 1, folder: '' }]));
   await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   await user.click(screen.getByRole('button', { name: 'Действия: Заказы' }));
   await user.click(screen.getByRole('menuitem', { name: 'Запустить все запросы' }));

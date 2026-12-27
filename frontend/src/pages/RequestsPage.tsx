@@ -21,6 +21,7 @@ import { sendRequest } from '../features/requests/resultsSlice';
 import { emptyAuth, emptySpec, nameFromUrl } from '../features/requests/spec';
 import { useCopyCurl } from '../features/requests/useCopyCurl';
 import {
+  draftChanged,
   draftCreated,
   isDirty,
   tabActivated,
@@ -30,6 +31,9 @@ import {
   workspaceOpened,
   type RequestTab,
 } from '../features/requests/workspaceSlice';
+import { isStreaming, takesOneMessage } from '../features/streams/protocol';
+import StreamPanel from '../features/streams/StreamPanel';
+import { connectStream, disconnectStream } from '../features/streams/streamsSlice';
 import CollectionsPanel from '../features/workspace/CollectionsPanel';
 import { useProject } from '../features/workspace/useProject';
 import { useUpdateRequestMutation } from '../shared/api/api';
@@ -57,6 +61,7 @@ export default function RequestsPage() {
   const tabs = allTabs.filter((tab) => tab.projectId === project.id);
   const active = tabs.find((tab) => tab.id === activeId) ?? null;
   const result = useAppSelector((state) => (active ? state.results[active.id] : undefined));
+  const stream = useAppSelector((state) => (active ? state.streams[active.id] : undefined));
   const [updateRequest] = useUpdateRequestMutation();
   const [saving, setSaving] = useState<RequestTab | null>(null);
   const [closing, setClosing] = useState<RequestTab[] | null>(null);
@@ -73,8 +78,20 @@ export default function RequestsPage() {
     dispatch(workspaceOpened(project.id));
   }, [dispatch, project.id]);
 
+  const streaming = active !== null && isStreaming(active.draft, project.id);
+  const live = !!stream && !stream.closed;
+
+  function disconnect() {
+    if (active) void dispatch(disconnectStream(active.id));
+  }
+
   function handleSend() {
     if (!active || result?.pending || !active.draft.url.trim()) return;
+    if (streaming) {
+      if (!live)
+        void dispatch(connectStream({ tab: active, environmentId: environment?.id ?? null }));
+      return;
+    }
     const { id } = active;
     const call = dispatch(sendRequest({ tab: active, environmentId: environment?.id ?? null }));
     running.current.set(id, call);
@@ -105,6 +122,7 @@ export default function RequestsPage() {
   function closeTab(tab: RequestTab) {
     running.current.get(tab.id)?.abort();
     running.current.delete(tab.id);
+    void dispatch(disconnectStream(tab.id));
     dispatch(tabClosed(tab.id));
   }
 
@@ -283,9 +301,10 @@ export default function RequestsPage() {
           <>
             <RequestBar
               tab={active}
+              connection={live ? 'open' : streaming ? 'closed' : null}
               pending={result?.pending ?? false}
               onSend={handleSend}
-              onStop={() => running.current.get(active.id)?.abort()}
+              onStop={() => (live ? disconnect() : running.current.get(active.id)?.abort())}
               onSave={() => void handleSave()}
             />
             <SplitView
@@ -304,19 +323,40 @@ export default function RequestsPage() {
               }
               second={
                 <Box key={active.id} sx={[appearSx, fillSx]}>
-                  <ResponsePanel
-                    state={result}
-                    section={responseSections[active.id] ?? 'body'}
-                    onSectionChange={(section) =>
-                      setResponseSections((current) => ({ ...current, [active.id]: section }))
-                    }
-                    onOpenLink={handleOpenLink}
-                    onCompare={(left, right) =>
-                      void navigate(`/history/compare?left=${left}&right=${right}`, {
-                        viewTransition: true,
-                      })
-                    }
-                  />
+                  {streaming || stream ? (
+                    <StreamPanel
+                      stream={stream}
+                      oneMessage={takesOneMessage(active.draft, project.id)}
+                      spec={active.draft}
+                      onMessageChange={(text) =>
+                        dispatch(
+                          draftChanged({
+                            tabId: active.id,
+                            changes: { body: { ...active.draft.body, text } },
+                          }),
+                        )
+                      }
+                    />
+                  ) : (
+                    <ResponsePanel
+                      state={result}
+                      target={{
+                        projectId: project.id,
+                        environmentId: environment?.id ?? null,
+                        url: active.draft.url,
+                      }}
+                      section={responseSections[active.id] ?? 'body'}
+                      onSectionChange={(section) =>
+                        setResponseSections((current) => ({ ...current, [active.id]: section }))
+                      }
+                      onOpenLink={handleOpenLink}
+                      onCompare={(left, right) =>
+                        void navigate(`/history/compare?left=${left}&right=${right}`, {
+                          viewTransition: true,
+                        })
+                      }
+                    />
+                  )}
                 </Box>
               }
             />

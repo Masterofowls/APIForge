@@ -29,6 +29,7 @@ import { codeLinks } from '../../shared/ui/codeLinks';
 import { appearSx } from '../../shared/ui/motion';
 import { panelSx } from '../../shared/ui/panel';
 import { statusTone, toneColor } from '../../shared/ui/tones';
+import ConnectionCheck from '../network/ConnectionCheck';
 import AssertionResults from './AssertionResults';
 import type { TabResult } from './resultsSlice';
 
@@ -36,6 +37,7 @@ const CodeEditor = lazy(() => import('../../shared/ui/CodeEditor'));
 const SECTIONS = ['body', 'headers', 'checks'] as const;
 export type ResponseSection = (typeof SECTIONS)[number];
 type View = 'formatted' | 'raw' | 'page';
+const NETWORK_ERRORS = ['connect_failed', 'timeout', 'tls_error', 'network_error'];
 
 type ViewProps = {
   section: ResponseSection;
@@ -43,7 +45,11 @@ type ViewProps = {
   onOpenLink: (url: string) => void;
   onCompare: (left: string, right: string) => void;
 };
-type Props = ViewProps & { state: TabResult | undefined };
+type Props = ViewProps & {
+  state: TabResult | undefined;
+  /** What a failed request was sent to, for the check of the connection. */
+  target: { projectId: string; environmentId: string | null; url: string };
+};
 
 const contentType = (result: ExecutionResult) =>
   result.headers.find(([name]) => name.toLowerCase() === 'content-type')?.[1].split(';')[0] ?? '';
@@ -63,7 +69,7 @@ export default function ResponsePanel(props: Props) {
   );
 }
 
-function ResponseContent({ state, ...view }: Props) {
+function ResponseContent({ state, target, ...view }: Props) {
   const { t } = useTranslation();
   if (!state) {
     return (
@@ -94,6 +100,11 @@ function ResponseContent({ state, ...view }: Props) {
         {failure
           ? describeError(t, failure.code, failure.names, failure.message)
           : errorText(t, state.error)}
+        {failure && NETWORK_ERRORS.includes(failure.code) && (
+          <Box sx={{ mt: 1 }}>
+            <ConnectionCheck {...target} />
+          </Box>
+        )}
       </Alert>
     );
   }
@@ -335,10 +346,34 @@ function ResponseView(props: ResponseViewProps) {
         )}
         {section === 'checks' && (
           <Box sx={{ p: 2 }}>
+            {result.captured.length > 0 && (
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                {t('response.captured', { names: result.captured.join(', ') })}
+              </Typography>
+            )}
             {total ? (
               <AssertionResults results={result.assertions} />
             ) : (
               <Typography>{t('response.no_checks')}</Typography>
+            )}
+            {result.console.length > 0 && (
+              <Box sx={{ mt: 2 }}>
+                <Typography component="h3" variant="subtitle2">
+                  {t('response.console')}
+                </Typography>
+                <Box
+                  component="pre"
+                  sx={{
+                    m: 0,
+                    fontFamily: monoFamily,
+                    fontSize: 13,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {result.console.join('\n')}
+                </Box>
+              </Box>
             )}
           </Box>
         )}

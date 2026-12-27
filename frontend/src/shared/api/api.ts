@@ -3,7 +3,16 @@ import { saveBlob } from '../lib/download';
 import type { FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { backendConfig } from './backend';
 import type {
+  CheckStep,
   Collection,
+  Cookie,
+  GrpcMethod,
+  StreamPage,
+  NetworkSettings,
+  OAuthLogin,
+  OAuthStatus,
+  OAuthToken,
+  RequestAuth,
   Dashboard,
   Environment,
   ExecutionResult,
@@ -11,6 +20,8 @@ import type {
   GitHubAccount,
   GitHubCode,
   GitHubPoll,
+  SyncResult,
+  SyncState,
   Repositories,
   RepositoryFiles,
   HistoryDetail,
@@ -47,6 +58,13 @@ type RequestArgs = {
   spec: RequestSpec;
 };
 type ExecuteArgs = RequestArgs & { request_name: string };
+type OAuthArgs = { project_id: string; environment_id: string | null; auth: RequestAuth };
+type StartRunArgs = {
+  collectionId: string;
+  environment_id: string | null;
+  data?: string;
+  data_format?: 'csv' | 'json';
+};
 type CollectionChanges = Partial<Pick<Collection, 'name' | 'auth' | 'color' | 'icon'>>;
 
 export const api = createApi({
@@ -61,6 +79,9 @@ export const api = createApi({
     'Dashboard',
     'GitHub',
     'Gist',
+    'Sync',
+    'Cookies',
+    'Network',
   ],
   endpoints: (build) => ({
     getProjects: build.query<Project[], void>({
@@ -126,15 +147,15 @@ export const api = createApi({
     }),
     moveRequest: build.mutation<
       SavedRequest,
-      { projectId: string; id: string; collectionId: string; position: number }
+      { projectId: string; id: string; collectionId: string; position: number; folder: string }
     >({
-      query: ({ id, collectionId, position }) => ({
+      query: ({ id, collectionId, position, folder }) => ({
         url: `/requests/${id}`,
         method: 'PATCH',
-        body: { collection_id: collectionId, position },
+        body: { collection_id: collectionId, position, folder },
       }),
       // The row stays where it was dropped instead of jumping back until the server answers.
-      onQueryStarted: ({ projectId, id, collectionId, position }, api_) => {
+      onQueryStarted: ({ projectId, id, collectionId, position, folder }, api_) => {
         const patch = api_.dispatch(
           api.util.updateQueryData('getCollections', projectId, (draft) => {
             const source = draft.find((item) => item.requests.some((row) => row.id === id));
@@ -142,12 +163,41 @@ export const api = createApi({
             if (!source || !target) return;
             const index = source.requests.findIndex((row) => row.id === id);
             const [request] = source.requests.splice(index, 1);
-            target.requests.splice(position, 0, { ...request, collection_id: collectionId });
+            target.requests.splice(position, 0, {
+              ...request,
+              collection_id: collectionId,
+              folder: folder || null,
+            });
           }),
         );
         api_.queryFulfilled.catch(patch.undo);
       },
       invalidatesTags: (_result, _error, { id }) => ['Collection', { type: 'Request', id }],
+    }),
+
+    createFolder: build.mutation<Collection, { id: string; path: string }>({
+      query: ({ id, path }) => ({
+        url: `/collections/${id}/folders`,
+        method: 'POST',
+        body: { path },
+      }),
+      invalidatesTags: ['Collection'],
+    }),
+    renameFolder: build.mutation<Collection, { id: string; old_path: string; new_path: string }>({
+      query: ({ id, ...body }) => ({
+        url: `/collections/${id}/folders/rename`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Collection', 'Request'],
+    }),
+    deleteFolder: build.mutation<Collection, { id: string; path: string }>({
+      query: ({ id, path }) => ({
+        url: `/collections/${id}/folders/delete`,
+        method: 'POST',
+        body: { path },
+      }),
+      invalidatesTags: ['Collection'],
     }),
 
     getRequest: build.query<SavedRequest, string>({
@@ -156,7 +206,7 @@ export const api = createApi({
     }),
     createRequest: build.mutation<
       SavedRequest,
-      { collection_id: string; name: string; spec: RequestSpec }
+      { collection_id: string; name: string; spec: RequestSpec; folder?: string }
     >({
       query: (body) => ({ url: '/requests', method: 'POST', body }),
       invalidatesTags: ['Collection'],
@@ -211,7 +261,66 @@ export const api = createApi({
 
     execute: build.mutation<ExecutionResult, ExecuteArgs>({
       query: (body) => ({ url: '/execute', method: 'POST', body }),
-      invalidatesTags: ['History', 'Dashboard'],
+      // Scripts and variables from the response write into the environment.
+      invalidatesTags: ['History', 'Dashboard', 'Environment', 'Cookies'],
+    }),
+    fetchOAuthToken: build.mutation<OAuthToken, OAuthArgs>({
+      query: (body) => ({ url: '/oauth/token', method: 'POST', body }),
+    }),
+    startOAuthLogin: build.mutation<OAuthLogin, OAuthArgs>({
+      query: (body) => ({ url: '/oauth/login', method: 'POST', body }),
+    }),
+    getOAuthLogin: build.query<OAuthStatus, void>({
+      query: () => '/oauth/login',
+      keepUnusedDataFor: 0,
+    }),
+    cancelOAuthLogin: build.mutation<void, void>({
+      query: () => ({ url: '/oauth/login', method: 'DELETE' }),
+    }),
+    getNetworkSettings: build.query<NetworkSettings, void>({
+      query: () => '/network/settings',
+      providesTags: ['Network'],
+    }),
+    saveNetworkSettings: build.mutation<NetworkSettings, NetworkSettings>({
+      query: (body) => ({ url: '/network/settings', method: 'PUT', body }),
+      invalidatesTags: ['Network'],
+    }),
+    checkConnection: build.mutation<
+      CheckStep[],
+      { project_id: string; environment_id: string | null; url: string }
+    >({
+      query: (body) => ({ url: '/network/check', method: 'POST', body }),
+    }),
+    getCookies: build.query<Cookie[], string>({
+      query: (projectId) => `/projects/${projectId}/cookies`,
+      providesTags: ['Cookies'],
+    }),
+    deleteCookies: build.mutation<
+      void,
+      { projectId: string; cookie?: { name: string; domain: string; path: string } }
+    >({
+      query: ({ projectId, cookie }) => ({
+        url: `/projects/${projectId}/cookies`,
+        method: 'DELETE',
+        params: cookie && { name: cookie.name, domain: cookie.domain, path: cookie.path },
+      }),
+      invalidatesTags: ['Cookies'],
+    }),
+    openStream: build.mutation<{ id: string; can_send: boolean }, RequestArgs>({
+      query: (body) => ({ url: '/streams', method: 'POST', body }),
+    }),
+    // A mutation, so that nothing of a long poll is cached.
+    readStream: build.mutation<StreamPage, { id: string; after: number; wait: number }>({
+      query: ({ id, ...params }) => ({ url: `/streams/${id}`, params }),
+    }),
+    sendStreamMessage: build.mutation<void, { id: string; text?: string; end?: boolean }>({
+      query: ({ id, ...body }) => ({ url: `/streams/${id}/messages`, method: 'POST', body }),
+    }),
+    closeStream: build.mutation<void, string>({
+      query: (id) => ({ url: `/streams/${id}`, method: 'DELETE' }),
+    }),
+    grpcMethods: build.mutation<GrpcMethod[], RequestArgs>({
+      query: (body) => ({ url: '/grpc/methods', method: 'POST', body }),
     }),
     previewRequest: build.query<Preview, RequestArgs & { show_secrets: boolean }>({
       query: (body) => ({ url: '/preview', method: 'POST', body }),
@@ -259,11 +368,11 @@ export const api = createApi({
       query: (id) => `/runs/${id}`,
       providesTags: (_result, _error, id) => [{ type: 'Run', id }],
     }),
-    startRun: build.mutation<RunSummary, { collectionId: string; environment_id: string | null }>({
-      query: ({ collectionId, environment_id }) => ({
+    startRun: build.mutation<RunSummary, StartRunArgs>({
+      query: ({ collectionId, ...body }) => ({
         url: `/collections/${collectionId}/runs`,
         method: 'POST',
-        body: { environment_id },
+        body,
       }),
       invalidatesTags: ['Run'],
     }),
@@ -314,6 +423,23 @@ export const api = createApi({
     signOutGitHub: build.mutation<void, void>({
       query: () => ({ url: '/github/login', method: 'DELETE' }),
       invalidatesTags: ['GitHub', 'Gist'],
+    }),
+    getSync: build.query<SyncState, void>({
+      query: () => '/github/sync',
+      providesTags: ['Sync'],
+    }),
+    setSync: build.mutation<SyncState, boolean>({
+      query: (auto) => ({ url: '/github/sync', method: 'PUT', body: { auto } }),
+      invalidatesTags: ['Sync'],
+    }),
+    runSync: build.mutation<SyncResult, void>({
+      query: () => ({ url: '/github/sync', method: 'POST' }),
+      invalidatesTags: (result) =>
+        !result
+          ? []
+          : result.received
+            ? ['Sync', 'Project', 'Collection', 'Request', 'Environment', 'Dashboard']
+            : ['Sync'],
     }),
     getGist: build.query<Gist, void>({ query: () => '/github/gist', providesTags: ['Gist'] }),
     saveGist: build.mutation<Gist, void>({
@@ -384,6 +510,9 @@ export const {
   useMoveRequestMutation,
   useLazyGetRequestQuery,
   useCreateRequestMutation,
+  useCreateFolderMutation,
+  useRenameFolderMutation,
+  useDeleteFolderMutation,
   useUpdateRequestMutation,
   useDeleteRequestMutation,
   useGetEnvironmentsQuery,
@@ -397,6 +526,17 @@ export const {
   useSendHiddenMutation,
   useFilterResponseMutation,
   useParseCurlMutation,
+  useSendStreamMessageMutation,
+  useGrpcMethodsMutation,
+  useGetNetworkSettingsQuery,
+  useSaveNetworkSettingsMutation,
+  useCheckConnectionMutation,
+  useGetCookiesQuery,
+  useDeleteCookiesMutation,
+  useFetchOAuthTokenMutation,
+  useStartOAuthLoginMutation,
+  useLazyGetOAuthLoginQuery,
+  useCancelOAuthLoginMutation,
   useUploadFileMutation,
   useGetHistoryQuery,
   useGetHistoryEntryQuery,
@@ -414,6 +554,9 @@ export const {
   useStartGitHubLoginMutation,
   usePollGitHubLoginMutation,
   useSignOutGitHubMutation,
+  useGetSyncQuery,
+  useSetSyncMutation,
+  useRunSyncMutation,
   useGetGistQuery,
   useSaveGistMutation,
   useRestoreGistMutation,

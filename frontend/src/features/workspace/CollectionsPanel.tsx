@@ -9,6 +9,9 @@ import { useNavigate } from 'react-router';
 import { useAppDispatch, useAppSelector } from '../../app/store';
 import {
   useCreateCollectionMutation,
+  useCreateFolderMutation,
+  useRenameFolderMutation,
+  useDeleteFolderMutation,
   useCreateRequestMutation,
   useDeleteCollectionMutation,
   useDeleteRequestMutation,
@@ -42,6 +45,7 @@ import SampleRunButton from '../runs/SampleRunButton';
 import AppearanceDialog from './AppearanceDialog';
 import CollectionAuthDialog from './CollectionAuthDialog';
 import CollectionTree from './CollectionTree';
+import { folderName, foldersOf, isInside, joinPath, parentPath } from './folders';
 import ImportDialog from './ImportDialog';
 import { useProject } from './useProject';
 
@@ -51,7 +55,12 @@ type DialogState =
       kind: 'rename-collection' | 'delete-collection' | 'auth' | 'appearance';
       collection: Collection;
     }
-  | { kind: 'rename-request' | 'delete-request'; request: RequestSummary };
+  | { kind: 'rename-request' | 'delete-request'; request: RequestSummary }
+  | {
+      kind: 'new-folder' | 'rename-folder' | 'delete-folder';
+      collection: Collection;
+      path: string;
+    };
 
 export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
   const { t } = useTranslation();
@@ -80,6 +89,9 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
   const [loadRequest] = useLazyGetRequestQuery();
   const [exportPostman] = useLazyExportPostmanQuery();
   const [startRun] = useStartRunMutation();
+  const [createFolder] = useCreateFolderMutation();
+  const [renameFolder] = useRenameFolderMutation();
+  const [deleteFolder] = useDeleteFolderMutation();
 
   async function attempt(action: () => Promise<unknown>) {
     try {
@@ -97,14 +109,25 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
 
   const duplicate = (request: RequestSummary) =>
     attempt(async () => {
-      const { collection_id, name, spec } = await loadRequest(request.id).unwrap();
-      const copy = await createRequest({ collection_id, name: name.slice(0, 200), spec }).unwrap();
+      const { collection_id, name, spec, folder } = await loadRequest(request.id).unwrap();
+      const copy = await createRequest({
+        collection_id,
+        name: name.slice(0, 200),
+        spec,
+        folder: folder ?? '',
+      }).unwrap();
       dispatch(requestOpened(project.id, copy));
     });
 
-  const move = (request: RequestSummary, collectionId: string, position: number) =>
+  const move = (request: RequestSummary, collectionId: string, position: number, folder: string) =>
     attempt(async () => {
-      await moveRequest({ projectId: project.id, id: request.id, collectionId, position }).unwrap();
+      await moveRequest({
+        projectId: project.id,
+        id: request.id,
+        collectionId,
+        position,
+        folder,
+      }).unwrap();
       dispatch(requestMoved({ id: request.id, collectionId }));
     });
 
@@ -117,8 +140,8 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
       await copyCurl(spec, collection_id);
     });
 
-  function createDraft(collectionId?: string) {
-    dispatch(draftCreated(project.id, { collectionId }));
+  function createDraft(collectionId?: string, folder?: string) {
+    dispatch(draftCreated(project.id, { collectionId, folder }));
     onOpen?.();
   }
 
@@ -148,6 +171,10 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
     const ids = collections.data?.map((item) => item.id) ?? [];
     return [
       { label: t('collections.new_request'), onSelect: () => createDraft(collection.id) },
+      {
+        label: t('folders.new'),
+        onSelect: () => setDialog({ kind: 'new-folder', collection, path: '' }),
+      },
       {
         label: t('collections.run'),
         disabled: collection.requests.length === 0,
@@ -190,6 +217,24 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
     ];
   }
 
+  function folderActions(collection: Collection, path: string): MenuAction[] {
+    return [
+      { label: t('collections.new_request'), onSelect: () => createDraft(collection.id, path) },
+      {
+        label: t('folders.new'),
+        onSelect: () => setDialog({ kind: 'new-folder', collection, path }),
+      },
+      {
+        label: t('common.rename'),
+        onSelect: () => setDialog({ kind: 'rename-folder', collection, path }),
+      },
+      {
+        label: t('common.delete'),
+        onSelect: () => setDialog({ kind: 'delete-folder', collection, path }),
+      },
+    ];
+  }
+
   function requestActions(collection: Collection, index: number): MenuAction[] {
     const request = collection.requests[index];
     return [
@@ -200,19 +245,26 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
       {
         label: t('requests.move_up'),
         disabled: index === 0,
-        onSelect: () => void move(request, collection.id, index - 1),
+        onSelect: () => void move(request, collection.id, index - 1, request.folder ?? ''),
       },
       {
         label: t('requests.move_down'),
         disabled: index === collection.requests.length - 1,
-        onSelect: () => void move(request, collection.id, index + 1),
+        onSelect: () => void move(request, collection.id, index + 1, request.folder ?? ''),
       },
+      ...['', ...foldersOf(collection)]
+        .filter((path) => path !== (request.folder ?? ''))
+        .slice(0, 12)
+        .map((path) => ({
+          label: path ? t('folders.move_to', { name: path }) : t('folders.move_out'),
+          onSelect: () => void move(request, collection.id, collection.requests.length - 1, path),
+        })),
       ...(collections.data ?? [])
         .filter((item) => item.id !== collection.id)
         .slice(0, 8)
         .map((item) => ({
           label: t('requests.move_to', { name: item.name }),
-          onSelect: () => void move(request, item.id, item.requests.length),
+          onSelect: () => void move(request, item.id, item.requests.length, ''),
         })),
       { label: t('common.delete'), onSelect: () => setDialog({ kind: 'delete-request', request }) },
     ];
@@ -262,11 +314,12 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
                 activeRequestId={activeRequestId}
                 collectionActions={collectionActions}
                 requestActions={requestActions}
+                folderActions={folderActions}
                 onOpen={(request) => void open(request)}
                 onAppearance={(collection) => setDialog({ kind: 'appearance', collection })}
                 onMoveCollections={(ids) => void moveCollections(ids)}
-                onMoveRequest={(request, collectionId, position) =>
-                  void move(request, collectionId, position)
+                onMoveRequest={(request, collectionId, position, folder) =>
+                  void move(request, collectionId, position, folder)
                 }
               />
             )
@@ -289,6 +342,45 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
           submitLabel={t('common.create')}
           onClose={closeDialog}
           onSubmit={(name) => createCollection({ project_id: project.id, name }).unwrap()}
+        />
+      )}
+      {dialog?.kind === 'new-folder' && (
+        <NameDialog
+          title={t('folders.new')}
+          submitLabel={t('common.create')}
+          onClose={closeDialog}
+          onSubmit={(name) =>
+            createFolder({ id: dialog.collection.id, path: joinPath(dialog.path, name) }).unwrap()
+          }
+        />
+      )}
+      {dialog?.kind === 'rename-folder' && (
+        <NameDialog
+          title={t('folders.rename')}
+          initial={folderName(dialog.path)}
+          submitLabel={t('common.rename')}
+          onClose={closeDialog}
+          onSubmit={(name) =>
+            renameFolder({
+              id: dialog.collection.id,
+              old_path: dialog.path,
+              new_path: joinPath(parentPath(dialog.path), name),
+            }).unwrap()
+          }
+        />
+      )}
+      {dialog?.kind === 'delete-folder' && (
+        <ConfirmDialog
+          title={t('folders.delete')}
+          text={t('folders.delete_text', { name: dialog.path })}
+          confirmLabel={t('common.delete')}
+          onClose={closeDialog}
+          onConfirm={async () => {
+            const { collection, path } = dialog;
+            await deleteFolder({ id: collection.id, path }).unwrap();
+            const gone = collection.requests.filter((item) => isInside(item.folder, path));
+            dispatch(requestsRemoved(gone.map((item) => item.id)));
+          }}
         />
       )}
       {dialog?.kind === 'rename-collection' && (

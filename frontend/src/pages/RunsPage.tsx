@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -16,16 +18,20 @@ import Banner from '../shared/ui/Banner';
 import Page from '../shared/ui/Page';
 import Pager, { PAGE_SIZE } from '../shared/ui/Pager';
 import QueryGate from '../shared/ui/QueryGate';
+import { visuallyHidden } from '../shared/ui/tones';
 import { useNotify } from '../shared/ui/useNotify';
+
+const MAX_DATA_BYTES = 1_500_000;
 
 export default function RunsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { notifyError } = useNotify();
+  const { notify, notifyError } = useNotify();
   const project = useProject();
   const { selected: environment } = useEnvironment();
   const [page, setPage] = useState(0);
   const [picked, setPicked] = useState('');
+  const [data, setData] = useState<{ name: string; text: string } | null>(null);
   const runs = useGetRunsQuery(
     { projectId: project.id, limit: PAGE_SIZE, offset: page * PAGE_SIZE },
     { refetchOnMountOrArgChange: true },
@@ -35,11 +41,24 @@ export default function RunsPage() {
   const collection = runnable.find((item) => item.id === picked) ?? runnable[0];
   const [startRun, { isLoading }] = useStartRunMutation();
 
+  async function handleData(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // The same file can be chosen again after it was removed.
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_DATA_BYTES) notify(t('runs.data_too_large'), 'error');
+    else setData({ name: file.name, text: await file.text() });
+  }
+
   async function handleStart() {
     try {
       const run = await startRun({
         collectionId: collection.id,
         environment_id: environment?.id ?? null,
+        ...(data && {
+          data: data.text,
+          data_format: data.name.toLowerCase().endsWith('.json') ? 'json' : 'csv',
+        }),
       }).unwrap();
       await navigate(`/runs/${run.id}`, { viewTransition: true });
     } catch (error) {
@@ -77,9 +96,23 @@ export default function RunsPage() {
           >
             {t('runs.start_action')}
           </Button>
+          <Button component="label" variant="outlined">
+            {t('runs.data_choose')}
+            <Box
+              component="input"
+              type="file"
+              accept=".csv,.json,text/csv,application/json"
+              onChange={(event: ChangeEvent<HTMLInputElement>) => void handleData(event)}
+              sx={visuallyHidden}
+            />
+          </Button>
+          {data && <Chip label={data.name} onDelete={() => setData(null)} />}
         </Stack>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {collection ? t('runs.rule') : t('errors.empty_collection')}
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {t('runs.data_hint', { example: '{{id}}' })}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t('samples.hint')}

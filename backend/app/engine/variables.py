@@ -7,17 +7,25 @@ from app.core.errors import AppError
 
 PLACEHOLDER = re.compile(r"\{\{\s*([\w.-]+)\s*\}\}")
 MASK = "***"
+_SENSITIVE = re.compile(r"token|secret|passw|api[_-]?key|session|auth", re.IGNORECASE)
+
+
+def is_sensitive(name: str) -> bool:
+    """A variable with such a name is stored as a secret."""
+    return bool(_SENSITIVE.search(name))
 
 
 class Variables:
     """Substitutes {{name}} and hides secret values in text that is stored."""
 
     def __init__(self, values: Mapping[str, str], secrets: Iterable[str] = ()) -> None:
-        self._values = values
+        self._values = dict(values)
         self._missing: set[str] = set()
         self._cyclic: set[str] = set()
         self._masked: list[str] = []
         self._hide(secrets)
+        # What requests and their scripts have set; None stands for removed.
+        self.changes: dict[str, str | None] = {}
 
     def _hide(self, secrets: Iterable[str]) -> None:
         variants = set(self._masked)
@@ -26,10 +34,30 @@ class Variables:
             variants |= {json.dumps(secret)[1:-1], json.dumps(secret, ensure_ascii=False)[1:-1]}
         self._masked = sorted(variants, key=len, reverse=True)
 
+    def hide(self, secret: str) -> None:
+        self._hide([secret])
+
     def hide_derived(self, source: str, derived: str) -> None:
         """Hides text that was encoded from a source with a secret inside."""
         if self.mask(source) != source:
             self._hide([derived])
+
+    def set(self, name: str, value: str) -> None:
+        self._values[name] = value
+        self.changes[name] = value
+        if is_sensitive(name):
+            self._hide([value])
+
+    def unset(self, name: str) -> None:
+        self._values.pop(name, None)
+        self.changes[name] = None
+
+    def overlay(self, values: Mapping[str, str]) -> None:
+        """Values of one data row: seen by requests, never stored."""
+        self._values.update(values)
+
+    def snapshot(self) -> dict[str, str]:
+        return dict(self._values)
 
     def resolve(self, text: str) -> str:
         return self._resolve(text, ())

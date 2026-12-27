@@ -8,6 +8,7 @@ import { useGetGitHubAccountQuery, useSignOutGitHubMutation } from '../../shared
 import { errorText } from '../../shared/api/errors';
 import GistBackup from './GistBackup';
 import GitHubLogin from './GitHubLogin';
+import SyncPanel from './SyncPanel';
 
 /** The GitHub account: sign-in, or the profile with the backup. */
 export default function GitHubSettings({ signIn = false }: { signIn?: boolean }) {
@@ -39,6 +40,7 @@ export default function GitHubSettings({ signIn = false }: { signIn?: boolean })
         </Stack>
         <Button onClick={() => void signOut()}>{t('github.sign_out')}</Button>
       </Stack>
+      <SyncPanel />
       <GistBackup />
     </>
   );

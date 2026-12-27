@@ -31,18 +31,38 @@ export const emptyAuth = (type: RequestAuth['type']): RequestAuth => ({
   key: '',
   value: '',
   placement: 'header',
+  grant: 'client_credentials',
+  token_url: '',
+  auth_url: '',
+  client_id: '',
+  client_secret: '',
+  scope: '',
+  refresh_token: '',
+  redirect_port: 8765,
 });
 
 export const emptySpec = (): RequestSpec => ({
+  protocol: 'http',
+  grpc: { method: '', protos: [] },
   method: 'GET',
   url: '',
   path_params: [],
   params: [],
   headers: [],
-  body: { mode: 'none', text: '', variables: '', fields: [], file_id: null, file_name: null },
+  body: {
+    mode: 'none',
+    text: '',
+    operation: '',
+    variables: '',
+    fields: [],
+    file_id: null,
+    file_name: null,
+  },
   auth: emptyAuth('inherit'),
   assertions: [],
-  options: { timeout_ms: 30_000, follow_redirects: true, verify_tls: true },
+  captures: [],
+  scripts: { pre: '', post: '' },
+  options: { timeout_ms: 30_000, follow_redirects: true, verify_tls: true, use_cookies: true },
 });
 
 const PLACEHOLDER = /\{\{\s*([\p{L}\p{N}_.-]+)\s*\}\}/gu;
@@ -55,7 +75,13 @@ export function missingVariables(text: string, known: ReadonlySet<string>): stri
 /** Adds the fields that a draft saved by an older version does not have. */
 export function completeSpec(spec: RequestSpec): RequestSpec {
   const empty = emptySpec();
-  return { ...empty, ...spec, body: { ...empty.body, ...spec.body } };
+  return {
+    ...empty,
+    ...spec,
+    body: { ...empty.body, ...spec.body },
+    auth: { ...empty.auth, ...spec.auth },
+    options: { ...empty.options, ...spec.options },
+  };
 }
 
 /** The texts that are sent, that is, those where a variable has to have a value. */
@@ -68,6 +94,9 @@ export function sentText({ url, path_params, params, headers, body, auth }: Requ
   if (auth.type === 'bearer') texts.push(auth.token);
   if (auth.type === 'basic') texts.push(auth.username, auth.password);
   if (auth.type === 'api_key') texts.push(auth.key, auth.value);
+  if (auth.type === 'oauth2') {
+    texts.push(auth.token, auth.token_url, auth.client_id, auth.client_secret, auth.scope);
+  }
   return texts.join('\n');
 }
 

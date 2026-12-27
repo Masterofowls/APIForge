@@ -5,6 +5,11 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from app.engine.spec import Auth, RequestSpec
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+# "" is the top of the collection, "a/b" a folder inside another one.
+FolderPath = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, pattern=r"^([^/]+(/[^/]+){0,7})?$", max_length=600),
+]
 
 
 Color = Literal["orange", "red", "green", "teal", "blue", "purple", "yellow", "pink", "gray"]
@@ -65,6 +70,15 @@ class CollectionUpdate(InputModel):
     icon: Icon | None = None
 
 
+class FolderInput(InputModel):
+    path: Annotated[FolderPath, Field(min_length=1)]
+
+
+class FolderRename(InputModel):
+    old_path: Annotated[FolderPath, Field(min_length=1)]
+    new_path: Annotated[FolderPath, Field(min_length=1)]
+
+
 class CopyInput(InputModel):
     name: Name
 
@@ -78,6 +92,7 @@ class RequestSummary(OutputModel):
     collection_id: str
     name: str
     method: str
+    folder: str | None
 
 
 class CollectionOut(OutputModel):
@@ -87,6 +102,7 @@ class CollectionOut(OutputModel):
     auth: Auth | None
     color: str | None
     icon: str | None
+    folders: list[str] | None
     requests: list[RequestSummary]
 
 
@@ -94,6 +110,7 @@ class RequestCreate(InputModel):
     collection_id: str
     name: Name
     spec: RequestSpec
+    folder: FolderPath = ""
 
 
 class RequestUpdate(InputModel):
@@ -102,6 +119,7 @@ class RequestUpdate(InputModel):
     position: int | None = Field(default=None, ge=0)
     name: Name | None = None
     spec: RequestSpec | None = None
+    folder: FolderPath | None = None
 
 
 class RequestOut(RequestSummary):

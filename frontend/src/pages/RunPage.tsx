@@ -150,6 +150,11 @@ function ResultRow({ result }: { result: RunResult }) {
           <Box component="span" sx={{ mr: 'auto', overflowWrap: 'anywhere' }}>
             {result.request_name}
           </Box>
+          {result.iteration !== null && (
+            <Box component="span" sx={{ color: 'text.secondary' }}>
+              {t('runs.iteration', { number: result.iteration })}
+            </Box>
+          )}
           {result.status_code !== null && (
             <Box
               component="span"

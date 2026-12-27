@@ -9,9 +9,9 @@ from sqlalchemy import delete, func, select
 from app.database.models import HistoryEntry, HistoryResponse, Project
 from app.database.session import SessionDep
 from app.engine.assertions import AssertionResult, filter_json
-from app.engine.executor import ExecutionResult, execute
+from app.engine.executor import ExecutionResult
 from app.engine.spec import RequestSpec
-from app.modules.environments.service import load_variables
+from app.modules.environments.service import load_variables, save_changes
 from app.modules.execution.preview import PreviewOut, build_preview
 from app.modules.execution.service import record_history
 from app.modules.files.service import file_lookup
@@ -61,6 +61,8 @@ class ExecuteOut(OutputModel):
     error: dict[str, str] | None
     assertions: list[AssertionResult]
     history_id: str | None
+    console: list[str]
+    captured: list[str]
 
 
 class HistoryItem(OutputModel):
@@ -100,8 +102,9 @@ def execute_request(data: ExecuteInput, request: Request, session: SessionDep) -
     spec = resolve_auth(session, data.spec, data.project_id, data.collection_id)
     # The database stays free while the remote server is answering.
     session.rollback()
-    state = request.app.state
-    result = execute(spec, variables, file_lookup(state.session_factory, state.settings.files_dir))
+    result = request.app.state.sender.send(data.project_id, spec, variables)
+    save_changes(session, data.environment_id, variables.changes)
+    session.commit()
     if data.save_history and session.get(Project, data.project_id) is not None:
         result.history_id = record_history(
             session,

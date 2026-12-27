@@ -8,6 +8,7 @@ from app.database.models import Project
 from app.database.session import SessionDep
 from app.modules.github import service
 from app.modules.github.client import GitHub
+from app.modules.sync import service as sync_service
 from app.modules.workspace.schemas import ProjectOut
 
 router = APIRouter(prefix="/github", tags=["github"])
@@ -142,6 +143,42 @@ def save_gist(request: Request, github: SignedIn, session: SessionDep) -> GistOu
 @router.post("/gist/restore", response_model=list[ProjectOut], status_code=201)
 def restore_gist(request: Request, github: SignedIn, session: SessionDep) -> list[Project]:
     return service.restore_from_gist(github, session, request.app.state.settings.files_dir)
+
+
+class SyncState(BaseModel):
+    auto: bool = False
+    url: str | None = None
+    synced_at: str | None = None
+
+
+class SyncSettings(BaseModel):
+    auto: bool
+
+
+class SyncOut(BaseModel):
+    received: int
+    sent: int
+    conflicts: int
+    url: str
+    synced_at: str
+
+
+@router.get("/sync")
+def sync_state(session: SessionDep) -> SyncState:
+    return SyncState.model_validate(sync_service.read_state(session))
+
+
+@router.put("/sync")
+def set_sync(data: SyncSettings, session: SessionDep) -> SyncState:
+    state = sync_service.read_state(session) | {"auto": data.auto}
+    sync_service.write_state(session, state)
+    return SyncState.model_validate(state)
+
+
+@router.post("/sync")
+def run_sync(request: Request, github: SignedIn, session: SessionDep) -> SyncOut:
+    outcome = sync_service.sync(github, session, request.app.state.settings.files_dir)
+    return SyncOut.model_validate(outcome, from_attributes=True)
 
 
 @router.get("/repositories")

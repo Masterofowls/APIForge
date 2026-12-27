@@ -1,7 +1,9 @@
 //! One shell per window, shown by the page as a terminal panel.
 
 use std::collections::HashMap;
+use std::ffi::OsString;
 use std::io::{Read, Write};
+use std::path::Path;
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
@@ -10,6 +12,8 @@ use anyhow::{Context as _, anyhow};
 use portable_pty::{ChildKiller, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter as _, Manager as _};
+
+use crate::backend::Backend;
 
 const EVENT: &str = "terminal-output";
 
@@ -101,6 +105,27 @@ fn shell() -> CommandBuilder {
     }
 }
 
+/// Puts the `apiforge` command, written by the backend into its data folder, on
+/// the path of the shell and tells the command where the backend listens.
+fn offer_command(app: &AppHandle, command: &mut CommandBuilder) {
+    let Some(connection) = app.state::<Backend>().connection() else {
+        return;
+    };
+    let Ok(data) = app.path().app_data_dir() else {
+        return;
+    };
+    if let Some(path) = with_first(&data.join("bin"), std::env::var_os("PATH")) {
+        command.env("PATH", path);
+    }
+    command.env("APIFORGE_CLI_URL", &connection.url);
+    command.env("APIFORGE_CLI_TOKEN", &connection.token);
+}
+
+fn with_first(folder: &Path, path: Option<OsString>) -> Option<OsString> {
+    let rest = path.iter().flat_map(std::env::split_paths);
+    std::env::join_paths(std::iter::once(folder.to_path_buf()).chain(rest)).ok()
+}
+
 /// Starts a shell for the window and ends the one that it had before, so that a
 /// reloaded page leaves nothing behind.
 pub fn open(app: &AppHandle, window: &str, cols: u16, rows: u16) -> anyhow::Result<u32> {
@@ -109,6 +134,7 @@ pub fn open(app: &AppHandle, window: &str, cols: u16, rows: u16) -> anyhow::Resu
 
     let pair = native_pty_system().openpty(size(cols, rows))?;
     let mut command = shell();
+    offer_command(app, &mut command);
     if let Ok(home) = app.path().home_dir() {
         command.cwd(home);
     }
@@ -219,6 +245,14 @@ mod tests {
         let mut pending = vec![b'a', 0xff, b'b'];
         assert_eq!(take_text(&mut pending), "a\u{fffd}b");
         assert!(pending.is_empty());
+    }
+
+    #[test]
+    fn puts_the_command_folder_first() {
+        let old = std::env::join_paths(["a", "b"]).unwrap();
+        let path = with_first(Path::new("bin"), Some(old)).unwrap();
+        let folders: Vec<_> = std::env::split_paths(&path).collect();
+        assert_eq!(folders, ["bin", "a", "b"].map(std::path::PathBuf::from));
     }
 
     #[test]

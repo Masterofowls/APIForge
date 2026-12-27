@@ -1,10 +1,20 @@
 import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { graphql } from 'cm6-graphql';
-import { buildClientSchema, getIntrospectionQuery, type GraphQLSchema } from 'graphql';
+import { linter } from '@codemirror/lint';
+import {
+  buildClientSchema,
+  getIntrospectionQuery,
+  parse,
+  print,
+  type GraphQLError,
+  type GraphQLSchema,
+} from 'graphql';
 import { useTranslation } from 'react-i18next';
 import { useSendHiddenMutation } from '../../shared/api/api';
 import { describeError, errorText } from '../../shared/api/errors';
@@ -15,9 +25,33 @@ import { useVariableHints } from '../environments/useVariableHints';
 import { editorFrameSx } from '../requests/editorFrame';
 import { emptySpec } from '../requests/spec';
 import type { RequestTab } from '../requests/workspaceSlice';
+import { operationNames } from '../streams/protocol';
 
 // Schemas are large, so they stay outside the store; the address tells which one to use.
 const schemas = new Map<string, GraphQLSchema>();
+
+const syntaxOnly = linter((view) => {
+  const text = view.state.doc.toString();
+  if (!text.trim()) return [];
+  try {
+    parse(text);
+    return [];
+  } catch (error) {
+    const from = Math.min((error as GraphQLError).positions?.[0] ?? 0, text.length - 1);
+    return [{ from, to: from + 1, severity: 'error', message: (error as GraphQLError).message }];
+  }
+});
+
+// Printing a parsed query would drop its comments.
+function canFormat(text: string): boolean {
+  if (!text.trim() || text.includes('#')) return false;
+  try {
+    parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 type Props = { tab: RequestTab; onChange: (changes: Partial<RequestBody>) => void };
 
@@ -31,7 +65,16 @@ export default function GraphqlEditor({ tab, onChange }: Props) {
   const { draft } = tab;
   const schemaKey = `${tab.projectId} ${selected?.id ?? ''} ${draft.url}`;
   const schema = schemas.get(schemaKey);
-  const extensions = useMemo(() => [graphql(schema)], [schema]);
+  const operations = operationNames(draft.body.text);
+  // With a schema cm6-graphql underlines errors itself; without one only the syntax is checked.
+  const extensions = useMemo(
+    () => (schema ? [graphql(schema)] : [graphql(), syntaxOnly]),
+    [schema],
+  );
+
+  function format() {
+    onChange({ text: print(parse(draft.body.text)) });
+  }
 
   async function loadSchema() {
     setError(null);
@@ -71,6 +114,25 @@ export default function GraphqlEditor({ tab, onChange }: Props) {
         >
           {t(schema ? 'requests.schema_reload' : 'requests.schema_load')}
         </Button>
+        <Button size="small" disabled={!canFormat(draft.body.text)} onClick={format}>
+          {t('requests.format')}
+        </Button>
+        {operations.length > 1 && (
+          <TextField
+            select
+            size="small"
+            label={t('requests.operation')}
+            value={operations.includes(draft.body.operation) ? draft.body.operation : ''}
+            onChange={(event) => onChange({ operation: event.target.value })}
+            sx={{ minWidth: 180 }}
+          >
+            {operations.map((name) => (
+              <MenuItem key={name} value={name}>
+                {name}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
         <Typography
           role="status"
           variant="body2"

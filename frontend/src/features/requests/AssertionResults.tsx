@@ -12,12 +12,18 @@ export default function AssertionResults({ results }: { results: AssertionResult
     <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
       {results.map((result, index) => {
         const Icon = result.passed ? CheckCircleRoundedIcon : CancelRoundedIcon;
-        const parts = [
-          t(`assertions.type_${result.type}`),
-          result.target,
-          t(`assertions.operator_${result.operator}`),
-          result.operator.endsWith('exists') ? '' : result.expected,
-        ];
+        // A test of a script and a variable from the response have no condition to spell out.
+        const parts =
+          result.type === 'script'
+            ? [result.target]
+            : result.type === 'capture'
+              ? [t('assertions.capture', { name: result.target })]
+              : [
+                  t(`assertions.type_${result.type}`),
+                  result.target,
+                  t(`assertions.operator_${result.operator}`),
+                  result.operator.endsWith('exists') ? '' : result.expected,
+                ];
         return (
           <Stack key={index} component="li" direction="row" sx={{ gap: 1, py: 0.75 }}>
             <Icon
@@ -29,9 +35,11 @@ export default function AssertionResults({ results }: { results: AssertionResult
               <Typography variant="body2">{parts.filter(Boolean).join(' ')}</Typography>
               {!result.passed && (
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  {result.problem || result.actual === null
-                    ? t(`assertions.problem_${result.problem ?? 'value_absent'}`)
-                    : t('assertions.actual', { value: result.actual })}
+                  {result.type === 'script'
+                    ? result.problem
+                    : result.problem || result.actual === null
+                      ? t(`assertions.problem_${result.problem ?? 'value_absent'}`)
+                      : t('assertions.actual', { value: result.actual })}
                 </Typography>
               )}
             </Box>

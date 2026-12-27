@@ -1,9 +1,9 @@
 from collections.abc import Sequence
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.core.errors import AppError
@@ -12,15 +12,19 @@ from app.database.session import SessionDep
 from app.engine.assertions import AssertionResult
 from app.engine.spec import RequestSpec
 from app.modules.environments.service import load_variables
+from app.modules.runs.data import MAX_RUN_REQUESTS, read_rows
 from app.modules.runs.manager import RunItem
 from app.modules.workspace.schemas import InputModel, OutputModel
-from app.modules.workspace.service import get_or_404, with_collection_auth
+from app.modules.workspace.service import get_or_404, in_tree_order, with_collection_auth
 
 router = APIRouter(tags=["runs"])
 
 
 class RunCreate(InputModel):
     environment_id: str | None = None
+    # The text of a CSV or JSON file: every row is one pass through the collection.
+    data: str | None = Field(default=None, max_length=2_000_000)
+    data_format: Literal["csv", "json"] = "csv"
 
 
 class RunSummary(OutputModel):
@@ -44,6 +48,7 @@ class RunResultOut(OutputModel):
     status_code: int | None
     duration_ms: float
     passed: bool
+    iteration: int | None
     error: dict[str, str] | None
     assertions: list[AssertionResult]
 
@@ -67,18 +72,24 @@ def start_run(collection_id: str, data: RunCreate, request: Request, session: Se
     )
     items = [
         RunItem(item.name, with_collection_auth(RequestSpec.model_validate(item.spec), collection))
-        for item in collection.requests
+        for item in in_tree_order(collection)
     ]
+    rows = None if data.data is None else read_rows(data.data, data.data_format)
+    total = len(items) * len(rows or [{}])
+    if total > MAX_RUN_REQUESTS:
+        raise AppError(422, "run_too_large", "The run has too many requests", {"limit": total})
     run = Run(
         project_id=collection.project_id,
         collection_id=collection.id,
         collection_name=collection.name,
         environment_name=environment_name,
-        total=len(items),
+        total=total,
     )
     session.add(run)
     session.commit()
-    request.app.state.runs.start(run.id, run.project_id, items, variables)
+    request.app.state.runs.start(
+        run.id, run.project_id, items, variables, data.environment_id, rows
+    )
     return run
 
 

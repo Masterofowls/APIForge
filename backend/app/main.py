@@ -13,18 +13,22 @@ from app.database.session import (
     create_session_factory,
     prepare_schema,
 )
+from app.engine.streams import StreamManager
 from app.modules.backup.router import router as backup_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.environments.router import router as environments_router
 from app.modules.execution.router import router as execution_router
+from app.modules.execution.sender import Sender
 from app.modules.files.router import router as files_router
 from app.modules.github.router import router as github_router
 from app.modules.github.tokens import KeyringTokens
 from app.modules.importing.router import router as importing_router
+from app.modules.network.router import router as network_router
 from app.modules.postman.router import router as postman_router
 from app.modules.runs.manager import RunManager
 from app.modules.runs.router import router as runs_router
 from app.modules.samples.router import router as samples_router
+from app.modules.streams.router import router as streams_router
 from app.modules.workspace.router import router as workspace_router
 
 DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
@@ -34,7 +38,10 @@ def create_app(settings: Settings) -> FastAPI:
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     engine = create_database_engine(settings.resolved_database_url)
     session_factory = create_session_factory(engine)
-    runs = RunManager(session_factory, settings.files_dir)
+    sender = Sender(session_factory, settings.files_dir)
+    runs = RunManager(session_factory, sender)
+
+    streams = StreamManager()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -42,6 +49,7 @@ def create_app(settings: Settings) -> FastAPI:
         runs.mark_interrupted()
         yield
         runs.shutdown()
+        streams.shutdown()
         engine.dispose()
 
     app = FastAPI(
@@ -52,6 +60,9 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.settings = settings
     app.state.session_factory = session_factory
     app.state.runs = runs
+    app.state.sender = sender
+    app.state.streams = streams
+    app.state.oauth_login = None
     app.state.github_tokens = KeyringTokens(str(settings.data_dir.resolve()))
     app.state.github_login = None
     app.state.github_transport = None
@@ -91,6 +102,8 @@ def create_app(settings: Settings) -> FastAPI:
         importing_router,
         backup_router,
         github_router,
+        network_router,
+        streams_router,
     ):
         api.include_router(router)
     app.include_router(api)

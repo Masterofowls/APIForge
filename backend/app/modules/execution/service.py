@@ -37,7 +37,7 @@ def record_history(
         source=source,
         method=result.method,
         url=variables.mask(result.url),
-        status_code=result.status_code or None,
+        status_code=None if result.error else result.status_code,
         duration_ms=result.duration_ms,
         size=result.size,
         error_code=result.error["code"] if result.error else None,
@@ -46,7 +46,7 @@ def record_history(
     )
     session.add(entry)
     session.flush()
-    if result.status_code and result.body_encoding == "text":
+    if not result.error and result.body_encoding == "text":
         session.add(
             HistoryResponse(
                 entry_id=entry.id,

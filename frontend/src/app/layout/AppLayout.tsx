@@ -5,6 +5,8 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { useAutoSync } from '../../features/github/useAutoSync';
+import OfflineNotice from '../../features/network/OfflineNotice';
 import { lazy, Suspense, useState } from 'react';
 import DesktopBridgeEffects from '../../features/desktop/DesktopBridgeEffects';
 import EnvironmentSelect from '../../features/environments/EnvironmentSelect';
@@ -27,6 +29,7 @@ export default function AppLayout() {
   if (terminal && !terminalStarted) setTerminalStarted(true);
   const { t } = useTranslation();
   const project = useProject();
+  useAutoSync();
   const state = useDesktopState();
   const bgcolor = state?.backdrop ? 'transparent' : 'background.paper';
   return (
@@ -126,6 +129,7 @@ export default function AppLayout() {
               pb: { xs: 0.5, md: 1 },
             }}
           >
+            <OfflineNotice />
             {/* The key resets page state such as open dialogs and page numbers. */}
             <Outlet key={project.id} />
           </Box>

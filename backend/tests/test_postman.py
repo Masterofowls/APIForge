@@ -60,7 +60,8 @@ def as_file(document):
 def test_parses_folders_auth_and_warnings():
     result = parse_collection({"collection": COLLECTION})
     names = [name for name, _ in result.requests]
-    assert names == ["Заказы / Создать", "Файл", "GraphQL"]
+    assert names == ["Создать", "Файл", "GraphQL"]
+    assert (result.folders, result.folder_of) == (["Заказы"], {0: "Заказы"})
     create = result.requests[0][1]
     assert create.url == "{{base}}/orders/:id"
     assert [(p.key, p.value) for p in create.path_params] == [("id", "7")]
@@ -73,9 +74,8 @@ def test_parses_folders_auth_and_warnings():
         {"key": "base", "value": "https://x.dev", "secret": False, "enabled": True}
     ]
     assert result.warnings == {
-        "scripts_skipped": 2,
+        "scripts_skipped": 1,
         "files_skipped": 1,
-        "auth_skipped": 1,
         "bodies_skipped": 1,
     }
 
@@ -126,7 +126,8 @@ def test_import_and_export_endpoints(client, project):
     assert environment["variables"][0]["value"] == "https://x.dev"
     path = f"/api/collections/{imported['collection_id']}/export/postman"
     exported = client.get(path).json()
-    assert exported["item"][0]["name"] == "Заказы / Создать"
+    assert exported["item"][0]["name"] == "Заказы"
+    assert exported["item"][0]["item"][0]["name"] == "Создать"
 
 
 def test_rejects_other_files(client, project):

@@ -8,3 +8,14 @@ export function openLink(event: MouseEvent<HTMLAnchorElement>) {
     console.error('[link] the address was not opened', error);
   });
 }
+
+/** Opens an address in the browser of the system. */
+export function openExternal(url: string) {
+  if (!window.desktop) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
+  window.desktop.openExternal(url).catch((error: unknown) => {
+    console.error('[link] the address was not opened', error);
+  });
+}

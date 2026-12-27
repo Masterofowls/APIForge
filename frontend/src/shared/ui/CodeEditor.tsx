@@ -1,4 +1,5 @@
 import { useMemo, type Ref } from 'react';
+import { javascript } from '@codemirror/lang-javascript';
 import { json } from '@codemirror/lang-json';
 import { xml } from '@codemirror/lang-xml';
 import { yaml } from '@codemirror/lang-yaml';
@@ -9,11 +10,18 @@ import { useColorScheme } from '@mui/material/styles';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { currentLanguage } from '../i18n';
 import russianPhrases from '../i18n/codemirror.ru.json';
+import { codeLint } from './codeLint';
 import { codeHighlighting, codeTheme } from './codeTheme';
 import { codeVariables, type VariableHint } from './codeVariables';
 
-export type CodeLanguage = 'json' | 'xml' | 'yaml' | 'text';
-const LANGUAGES: Record<CodeLanguage, () => Extension> = { json, xml, yaml, text: () => [] };
+export type CodeLanguage = 'json' | 'xml' | 'yaml' | 'javascript' | 'text';
+const LANGUAGES: Record<CodeLanguage, () => Extension> = {
+  json,
+  xml,
+  yaml,
+  javascript,
+  text: () => [],
+};
 const NO_VARIABLES: VariableHint[] = [];
 const NO_EXTENSIONS: Extension[] = [];
 
@@ -47,9 +55,10 @@ export default function CodeEditor(props: Props) {
       search({ top: true }),
       LANGUAGES[language](),
       codeVariables(variables),
+      readOnly ? [] : codeLint(language),
       extra,
     ],
-    [label, language, appLanguage, dark, variables, extra],
+    [label, language, appLanguage, dark, variables, extra, readOnly],
   );
   return (
     <CodeMirror

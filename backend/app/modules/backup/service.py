@@ -31,6 +31,7 @@ MAX_FILES = 10_000
 class RequestData(BaseModel):
     name: str = Field(max_length=300)
     spec: RequestSpec
+    folder: str | None = Field(default=None, max_length=600)
 
 
 class CollectionData(BaseModel):
@@ -38,6 +39,7 @@ class CollectionData(BaseModel):
     auth: Auth | None = None
     color: str | None = Field(default=None, max_length=20)
     icon: str | None = Field(default=None, max_length=20)
+    folders: list[str] | None = None
     requests: list[RequestData] = []
 
 
@@ -74,8 +76,8 @@ class BackupData(BaseModel):
     files: list[FileData] = []
 
 
-def _file_ids(spec: RequestSpec) -> list[str]:
-    return [item.file_id for item in [spec.body, *spec.body.fields] if item.file_id]
+def file_ids(spec: RequestSpec) -> list[str]:
+    return [i.file_id for i in [spec.body, *spec.body.fields, *spec.grpc.protos] if i.file_id]
 
 
 _SECRET_NAME = re.compile(r"authorization|cookie|token|secret|passw|api[-_]?key", re.IGNORECASE)
@@ -86,14 +88,16 @@ def _hidden(value: str) -> str:
     return value if value.startswith("{{") and value.endswith("}}") else ""
 
 
-def _redact_auth(auth: Auth) -> None:
+def redact_auth(auth: Auth) -> None:
     auth.token = _hidden(auth.token)
     auth.password = _hidden(auth.password)
     auth.value = _hidden(auth.value)
+    auth.client_secret = _hidden(auth.client_secret)
+    auth.refresh_token = _hidden(auth.refresh_token)
 
 
-def _redact(spec: RequestSpec) -> None:
-    _redact_auth(spec.auth)
+def redact_spec(spec: RequestSpec) -> None:
+    redact_auth(spec.auth)
     for item in [*spec.headers, *spec.params, *spec.body.fields]:
         if _SECRET_NAME.search(item.key):
             item.value = _hidden(item.value)
@@ -126,20 +130,23 @@ def write_backup(
         ).all()
         data = ProjectData(name=project.name)
         for collection in collections:
-            requests = [RequestData(name=i.name, spec=i.spec) for i in collection.requests]
+            requests = [
+                RequestData(name=i.name, spec=i.spec, folder=i.folder) for i in collection.requests
+            ]
             for request in requests:
                 if redact:
-                    _redact(request.spec)
-                used_files |= dict.fromkeys(_file_ids(request.spec))
+                    redact_spec(request.spec)
+                used_files |= dict.fromkeys(file_ids(request.spec))
             auth = Auth.model_validate(collection.auth) if collection.auth else None
             if redact and auth:
-                _redact_auth(auth)
+                redact_auth(auth)
             data.collections.append(
                 CollectionData(
                     name=collection.name,
                     auth=auth,
                     color=collection.color,
                     icon=collection.icon,
+                    folders=collection.folders,
                     requests=requests,
                 )
             )
@@ -179,7 +186,7 @@ def _read(archive: zipfile.ZipFile, name: str, limit: int) -> bytes:
 
 def _replace_files(spec: RequestSpec, new_ids: dict[str, str]) -> dict[str, Any]:
     result = spec.model_dump()
-    for item in [result["body"], *result["body"]["fields"]]:
+    for item in [result["body"], *result["body"]["fields"], *result["grpc"]["protos"]]:
         if item["file_id"]:
             item["file_id"] = new_ids.get(item["file_id"])
     return result
@@ -248,6 +255,7 @@ def _add_projects(session: Session, backup: BackupData, new_ids: dict[str, str])
                     auth=collection.auth.model_dump() if collection.auth else None,
                     color=collection.color,
                     icon=collection.icon,
+                    folders=collection.folders,
                     position=position,
                     requests=[
                         SavedRequest(
@@ -255,6 +263,7 @@ def _add_projects(session: Session, backup: BackupData, new_ids: dict[str, str])
                             method=request.spec.method,
                             spec=_replace_files(request.spec, new_ids),
                             position=index,
+                            folder=request.folder,
                         )
                         for index, request in enumerate(collection.requests)
                     ],

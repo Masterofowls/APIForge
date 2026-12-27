@@ -12,6 +12,8 @@ export type BodyMode =
 export type RequestBody = {
   mode: BodyMode;
   text: string;
+  /** GraphQL: the operation to run, when the query has several. */
+  operation: string;
   /** GraphQL variables as JSON text. */
   variables: string;
   fields: FormField[];
@@ -20,13 +22,21 @@ export type RequestBody = {
 };
 
 export type RequestAuth = {
-  type: 'inherit' | 'none' | 'bearer' | 'basic' | 'api_key';
+  type: 'inherit' | 'none' | 'bearer' | 'basic' | 'api_key' | 'oauth2';
   token: string;
   username: string;
   password: string;
   key: string;
   value: string;
   placement: 'header' | 'query';
+  grant: 'client_credentials' | 'password' | 'authorization_code';
+  token_url: string;
+  auth_url: string;
+  client_id: string;
+  client_secret: string;
+  scope: string;
+  refresh_token: string;
+  redirect_port: number;
 };
 
 export type AssertionType = 'status' | 'response_time' | 'header' | 'json_path' | 'body_text';
@@ -41,7 +51,14 @@ export type Assertion = {
   enabled: boolean;
 };
 
+export type Protocol = 'http' | 'websocket' | 'grpc';
+export type CaptureSource = 'json_path' | 'header' | 'cookie' | 'status' | 'body';
+export type Capture = { variable: string; source: CaptureSource; path: string; enabled: boolean };
+export type ProtoFile = { file_id: string; file_name: string };
+
 export type RequestSpec = {
+  protocol: Protocol;
+  grpc: { method: string; protos: ProtoFile[] };
   method: string;
   url: string;
   path_params: KeyValue[];
@@ -50,11 +67,24 @@ export type RequestSpec = {
   body: RequestBody;
   auth: RequestAuth;
   assertions: Assertion[];
-  options: { timeout_ms: number; follow_redirects: boolean; verify_tls: boolean };
+  captures: Capture[];
+  scripts: { pre: string; post: string };
+  options: {
+    timeout_ms: number;
+    follow_redirects: boolean;
+    verify_tls: boolean;
+    use_cookies: boolean;
+  };
 };
 
 export type Project = { id: string; name: string };
-export type RequestSummary = { id: string; collection_id: string; name: string; method: string };
+export type RequestSummary = {
+  id: string;
+  collection_id: string;
+  name: string;
+  method: string;
+  folder: string | null;
+};
 export type CollectionColor =
   'orange' | 'red' | 'green' | 'teal' | 'blue' | 'purple' | 'yellow' | 'pink' | 'gray';
 export type CollectionIcon =
@@ -83,6 +113,7 @@ export type Collection = {
   auth: RequestAuth | null;
   color: CollectionColor | null;
   icon: CollectionIcon | null;
+  folders: string[] | null;
   requests: RequestSummary[];
 };
 export type SavedRequest = RequestSummary & { spec: RequestSpec };
@@ -109,7 +140,9 @@ export type Environment = {
   variables: EnvironmentVariable[];
 };
 
-export type AssertionResult = Omit<Assertion, 'enabled'> & {
+export type AssertionResult = Omit<Assertion, 'enabled' | 'type' | 'operator'> & {
+  type: AssertionType | 'script' | 'capture';
+  operator: AssertionOperator | 'passes';
   actual: string | null;
   passed: boolean;
   problem: string | null;
@@ -130,6 +163,8 @@ export type ExecutionResult = {
   duration_ms: number;
   error: ExecutionError | null;
   assertions: AssertionResult[];
+  console: string[];
+  captured: string[];
   history_id: string | null;
 };
 
@@ -187,6 +222,7 @@ export type RunResult = {
   status_code: number | null;
   duration_ms: number;
   passed: boolean;
+  iteration: number | null;
   error: ExecutionError | null;
   assertions: AssertionResult[];
 };
@@ -241,3 +277,65 @@ export type SamplesResult = { collection_id: string; environment_id: string; ser
 
 export type Page<T> = { items: T[]; total: number };
 export type ApiError = { code: string; message: string; details: Record<string, unknown> };
+
+export type ClientCertificate = {
+  host: string;
+  cert_file: string;
+  key_file: string;
+  passphrase: string;
+};
+export type NetworkSettings = {
+  proxy_mode: 'system' | 'none' | 'custom';
+  proxy_url: string;
+  no_proxy: string;
+  ca_file: string;
+  client_certificates: ClientCertificate[];
+};
+export type CheckStep = {
+  name: 'proxy' | 'dns' | 'tcp' | 'tls';
+  ok: boolean;
+  detail: string;
+  duration_ms: number;
+};
+export type Cookie = {
+  name: string;
+  value: string;
+  domain: string;
+  path: string;
+  secure: boolean;
+  expires: number | null;
+};
+export type OAuthToken = {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number | null;
+};
+export type OAuthLogin = { url: string; redirect_uri: string };
+export type OAuthStatus = {
+  state: 'none' | 'pending' | 'done' | 'failed';
+  error: string;
+  token: OAuthToken | null;
+};
+export type StreamEvent = {
+  index: number;
+  kind: 'open' | 'sent' | 'received' | 'error' | 'closed';
+  text: string;
+  time: number;
+};
+export type StreamPage = { events: StreamEvent[]; closed: boolean };
+export type GrpcMethod = {
+  name: string;
+  client_streaming: boolean;
+  server_streaming: boolean;
+  example: string;
+};
+
+export type SyncState = { auto: boolean; url: string | null; synced_at: string | null };
+
+export type SyncResult = {
+  received: number;
+  sent: number;
+  conflicts: number;
+  url: string;
+  synced_at: string;
+};

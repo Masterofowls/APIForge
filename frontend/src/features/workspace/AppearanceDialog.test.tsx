@@ -15,6 +15,7 @@ it('sets a color and clears the icon', async () => {
     auth: null,
     color: null,
     icon: 'cart' as const,
+    folders: null,
     requests: [],
   };
   renderPage(<AppearanceDialog collection={collection} onClose={onClose} />, {

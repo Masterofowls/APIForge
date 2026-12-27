@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useTranslation } from 'react-i18next';
 import type { BodyMode, FormField, RequestBody } from '../../shared/api/types';
-import { formatJson } from '../../shared/lib/json';
+import { formatTemplateJson, formatXml } from '../../shared/lib/syntax';
 import { useNotify } from '../../shared/ui/useNotify';
 import SuggestInput from '../environments/SuggestInput';
 import { useVariableHints } from '../environments/useVariableHints';
@@ -42,8 +42,9 @@ export default function BodyEditor({ tab, onChange }: Props) {
   const update = (changes: Partial<RequestBody>) => onChange({ ...body, ...changes });
 
   function handleFormat() {
-    const text = formatJson(body.text);
-    if (text === null) notify(t('requests.format_failed'), 'error');
+    const text = body.mode === 'xml' ? formatXml(body.text) : formatTemplateJson(body.text);
+    if (text === null)
+      notify(t(`requests.format_failed${body.mode === 'xml' ? '_xml' : ''}`), 'error');
     else update({ text });
   }
 
@@ -93,7 +94,7 @@ export default function BodyEditor({ tab, onChange }: Props) {
             </MenuItem>
           ))}
         </TextField>
-        {body.mode === 'json' && (
+        {(body.mode === 'json' || body.mode === 'xml') && (
           <Button size="small" onClick={handleFormat} disabled={!body.text.trim()}>
             {t('requests.format')}
           </Button>
