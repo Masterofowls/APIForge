@@ -128,7 +128,7 @@ export default function CollectionsPanel({ onOpen }: { onOpen?: () => void }) {
         collectionId: collection.id,
         environment_id: environment?.id ?? null,
       }).unwrap();
-      await navigate(`/runs/${started.id}`);
+      await navigate(`/runs/${started.id}`, { viewTransition: true });
     });
 
   const exportCollection = (collection: Collection) =>

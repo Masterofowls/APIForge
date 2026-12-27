@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const query = useGetDashboardQuery(project.id, { refetchOnMountOrArgChange: true });
   return (
     <Page title={t('nav.dashboard')}>
-      <QueryGate query={query}>
+      <QueryGate query={query} skeleton="cards">
         {(data) =>
           data.requests === 0 && data.recent_runs.length === 0 ? (
             <Banner
@@ -37,7 +37,7 @@ export default function DashboardPage() {
             >
               <Typography variant="body2">{t('samples.hint')}</Typography>
               <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
-                <Button variant="contained" component={RouterLink} to="/requests">
+                <Button variant="contained" component={RouterLink} to="/requests" viewTransition>
                   {t('dashboard.to_requests')}
                 </Button>
                 <SampleRunButton />
@@ -129,7 +129,7 @@ function Overview({ data }: { data: Dashboard }) {
             <Typography component="h2" variant="h6">
               {t('dashboard.recent_runs')}
             </Typography>
-            <Link component={RouterLink} to="/runs">
+            <Link component={RouterLink} to="/runs" viewTransition>
               {t('dashboard.all_runs')}
             </Link>
           </Stack>

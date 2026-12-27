@@ -29,11 +29,11 @@ const motionStyles = {
   // One after the other, otherwise the texts of both pages overlap.
   '::view-transition-old(page)': { animationDuration: '100ms' },
   '::view-transition-new(page)': {
-    animationDuration: '220ms',
-    animationDelay: '60ms',
-    animationTimingFunction: 'cubic-bezier(0.2, 0, 0, 1)',
+    animation: 'page-in 260ms cubic-bezier(0.2, 0, 0, 1) 80ms both',
   },
+  '@keyframes page-in': { from: { opacity: 0, transform: 'translateY(8px)' } },
   '@media (prefers-reduced-motion: reduce)': {
+    '.MuiSkeleton-root, .MuiSkeleton-root::after': { animation: 'none !important' },
     '*, ::before, ::after, ::view-transition-old(page), ::view-transition-new(page)': {
       animationDuration: '0.01ms !important',
       animationDelay: '0s !important',

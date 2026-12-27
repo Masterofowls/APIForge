@@ -84,10 +84,20 @@ it('offers restore, minimize and close in the menu of the window', async () => {
   const [items] = shell.desktop.showMenu.mock.calls[0];
   const labels = items.map((item) => (item === 'separator' ? item : item.label));
   expect(labels).toEqual([
+    'app.reload',
+    'separator',
     'window.restore',
     'window.minimize',
     'window.maximize',
     'separator',
     'common.close',
   ]);
+});
+
+it('offers only the reload where the system draws the title bar', async () => {
+  const shell = fakeDesktop();
+  showWindowMenu(((key: string) => key) as TFunction, undefined, false);
+  await waitFor(() => expect(shell.desktop.showMenu).toHaveBeenCalled());
+  const [items] = shell.desktop.showMenu.mock.calls[0];
+  expect(items.map((item) => (item === 'separator' ? item : item.label))).toEqual(['app.reload']);
 });

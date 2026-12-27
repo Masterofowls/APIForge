@@ -31,7 +31,7 @@ export default function SampleRunButton({ variant = 'outlined', size }: ButtonPr
         environment_id: samples.environment_id,
       }).unwrap();
       notify(t('samples.started', { service: samples.service }));
-      await navigate(`/runs/${run.id}`);
+      await navigate(`/runs/${run.id}`, { viewTransition: true });
     } catch (error) {
       notifyError(error);
     } finally {

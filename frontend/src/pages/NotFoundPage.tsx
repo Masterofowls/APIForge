@@ -7,7 +7,7 @@ export default function NotFoundPage() {
   const { t } = useTranslation();
   return (
     <Page title={t('app.not_found')}>
-      <Button variant="contained" component={RouterLink} to="/">
+      <Button variant="contained" component={RouterLink} to="/" viewTransition>
         {t('app.to_dashboard')}
       </Button>
     </Page>

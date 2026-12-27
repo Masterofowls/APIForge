@@ -122,6 +122,11 @@ fn builder<'a>(
             NewWindowResponse::Deny
         })
         .on_page_load(|window, payload| {
+            #[cfg(feature = "terminal")]
+            if payload.event() == PageLoadEvent::Started {
+                let terminals = window.state::<crate::terminal::Terminals>();
+                terminals.close(window.label());
+            }
             if payload.event() == PageLoadEvent::Finished {
                 window.state::<Shown>().page_is_ready(&window);
             }

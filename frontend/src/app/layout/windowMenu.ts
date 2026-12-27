@@ -7,9 +7,26 @@ export function windowAction(action: WindowAction) {
   });
 }
 
-/** Restore, minimize, maximize and close, as in other programs of the system. */
-export function showWindowMenu(t: TFunction, position?: { x: number; y: number }) {
+/** Open tabs and their drafts are stored, so they come back after it. */
+export function reloadPage() {
+  window.location.reload();
+}
+
+/**
+ * Reload and, with an own title bar, restore, minimize, maximize and close as in other
+ * programs of the system.
+ */
+export function showWindowMenu(
+  t: TFunction,
+  position?: { x: number; y: number },
+  customTitleBar = true,
+) {
+  const reload = { label: t('app.reload'), disabled: false, run: reloadPage };
   void (async () => {
+    if (!customTitleBar) {
+      await window.desktop?.showMenu([reload], position);
+      return;
+    }
     const maximized = (await windowAction('is_maximized')) === true;
     const item = (label: string, action: WindowAction, disabled = false) => ({
       label: t(label),
@@ -18,6 +35,8 @@ export function showWindowMenu(t: TFunction, position?: { x: number; y: number }
     });
     await window.desktop?.showMenu(
       [
+        reload,
+        'separator',
         item('window.restore', 'unmaximize', !maximized),
         item('window.minimize', 'minimize'),
         item('window.maximize', 'maximize', maximized),

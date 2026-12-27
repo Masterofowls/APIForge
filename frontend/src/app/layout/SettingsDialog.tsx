@@ -15,6 +15,7 @@ import { useFoundUpdate } from '../../features/desktop/foundUpdate';
 import BackupDialog from '../../features/workspace/BackupDialog';
 import LanguageSelect from './LanguageSelect';
 import ThemeSelect from './ThemeSelect';
+import { appearSx } from '../../shared/ui/motion';
 
 /** The settings, a window over the current page. */
 type Props = { onClose: () => void };
@@ -49,7 +50,7 @@ export default function SettingsDialog({ onClose }: Props) {
             <Tab key={name} value={name} label={t(`settings.${name}`)} />
           ))}
         </Tabs>
-        <Box role="tabpanel" sx={{ flexGrow: 1, px: 3, pb: 3, pt: 1 }}>
+        <Box key={section} role="tabpanel" sx={{ ...appearSx, flexGrow: 1, px: 3, pb: 3, pt: 1 }}>
           <Stack sx={{ gap: 2, maxWidth: 360 }}>
             {section === 'appearance' && (
               <>

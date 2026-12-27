@@ -17,6 +17,7 @@ import { monoFamily } from '../../shared/theme/themePrimitives';
 import { openLink } from '../../shared/ui/openLink';
 import { setOverlays, type HelpSection } from '../../shared/ui/overlays';
 import { HELP_SECTIONS } from './helpSections';
+import { appearSx } from '../../shared/ui/motion';
 
 const REPOSITORY = 'https://github.com/Masterofowls/APIForge';
 const LINKS = [
@@ -62,7 +63,11 @@ export default function HelpDialog({ section }: { section: HelpSection }) {
             <Tab key={name} value={name} label={t(`help.${name}`)} />
           ))}
         </Tabs>
-        <Box role="tabpanel" sx={{ flexGrow: 1, overflowY: 'auto', px: 3, pb: 3, pt: 1 }}>
+        <Box
+          key={section}
+          role="tabpanel"
+          sx={{ ...appearSx, flexGrow: 1, overflowY: 'auto', px: 3, pb: 3, pt: 1 }}
+        >
           {section === 'help' && (
             <Stack sx={{ gap: 2 }}>
               <Box component="ol" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 1 }}>

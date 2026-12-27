@@ -49,10 +49,13 @@ export default function AppLayout() {
         // In the program with its own title bar, the free space of the header moves the window.
         data-tauri-drag-region
         onContextMenu={(event) => {
-          const control = (event.target as Element).closest('button, a, input, [role="combobox"]');
-          if (!state?.customTitleBar || control) return;
+          const control = (event.target as Element).closest(
+            'button:not([data-window-menu]), a, input, [role="combobox"]',
+          );
+          // In a browser its own menu has the reload.
+          if (!window.desktop || control) return;
           event.preventDefault();
-          showWindowMenu(t);
+          showWindowMenu(t, undefined, Boolean(state?.customTitleBar));
         }}
         sx={{
           display: 'grid',
@@ -148,6 +151,7 @@ function Logo({ windowMenu }: { windowMenu: boolean }) {
   if (!windowMenu) return <Box sx={sx}>{image}</Box>;
   return (
     <ButtonBase
+      data-window-menu
       aria-label={t('window.menu')}
       sx={sx}
       onClick={(event) => {

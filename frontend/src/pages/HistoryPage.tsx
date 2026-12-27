@@ -66,7 +66,7 @@ export default function HistoryPage() {
       const entry = await loadEntry(item.id).unwrap();
       dispatch(draftCreated(project.id, { name: entry.request_name, spec: entry.spec }));
       if (entry.body_omitted) notify(t('history.body_omitted'), 'info');
-      await navigate('/requests');
+      await navigate('/requests', { viewTransition: true });
     } catch (error) {
       notifyError(error);
     }

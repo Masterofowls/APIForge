@@ -56,7 +56,7 @@ export default function RunPage() {
       title={run?.collection_name ?? t('nav.runs')}
       actions={
         <>
-          <Button component={RouterLink} to="/runs">
+          <Button component={RouterLink} to="/runs" viewTransition>
             {t('dashboard.all_runs')}
           </Button>
           {status === 'running' && (
@@ -119,7 +119,7 @@ export default function RunPage() {
           onClose={() => setDeleting(false)}
           onConfirm={async () => {
             await deleteRun(run.id).unwrap();
-            await navigate('/runs');
+            await navigate('/runs', { viewTransition: true });
           }}
         />
       )}

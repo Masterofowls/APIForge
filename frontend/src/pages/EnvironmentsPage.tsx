@@ -57,7 +57,7 @@ export default function EnvironmentsPage() {
 
   return (
     <Page title={t('nav.environments')} actions={query.data?.length ? createButton : undefined}>
-      <QueryGate query={query}>
+      <QueryGate query={query} skeleton="split">
         {(environments) => {
           const open = environments.find((item) => item.id === openId) ?? environments[0];
           if (!open) {

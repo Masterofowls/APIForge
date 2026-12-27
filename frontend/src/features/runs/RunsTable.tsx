@@ -30,7 +30,7 @@ export default function RunsTable({ runs }: { runs: RunSummary[] }) {
           {runs.map((run) => (
             <TableRow key={run.id} hover>
               <TableCell>
-                <Link component={RouterLink} to={`/runs/${run.id}`}>
+                <Link component={RouterLink} to={`/runs/${run.id}`} viewTransition>
                   {run.collection_name}
                 </Link>
               </TableCell>

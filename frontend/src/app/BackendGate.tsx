@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
-import CircularProgress from '@mui/material/CircularProgress';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import { useTranslation } from 'react-i18next';
 import { connectBackend } from '../shared/api/backend';
+import Skeletons from '../shared/ui/Skeletons';
 
 export default function BackendGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -28,22 +29,25 @@ export default function BackendGate({ children }: { children: ReactNode }) {
   }, []);
 
   if (status === 'ready') return children;
+  if (status === 'connecting') {
+    return (
+      <Box component="main">
+        <Box component="span" role="status" sx={{ position: 'absolute', clipPath: 'inset(50%)' }}>
+          {t('app.connecting')}
+        </Box>
+        <Skeletons shape="window" />
+      </Box>
+    );
+  }
   return (
     <Stack
       component="main"
-      sx={{ minHeight: '100dvh', alignItems: 'center', justifyContent: 'center', gap: 2, p: 2 }}
+      sx={{ minHeight: '100dvh', alignItems: 'center', justifyContent: 'center', p: 2 }}
     >
-      {status === 'connecting' ? (
-        <>
-          <CircularProgress size={28} aria-hidden />
-          <span role="status">{t('app.connecting')}</span>
-        </>
-      ) : (
-        <Alert severity="error" sx={{ maxWidth: 520 }}>
-          <AlertTitle>{t('app.connect_failed')}</AlertTitle>
-          {t('app.connect_failed_hint')}
-        </Alert>
-      )}
+      <Alert severity="error" sx={{ maxWidth: 520 }}>
+        <AlertTitle>{t('app.connect_failed')}</AlertTitle>
+        {t('app.connect_failed_hint')}
+      </Alert>
     </Stack>
   );
 }

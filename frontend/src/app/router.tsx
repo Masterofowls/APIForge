@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import ProjectGate from './ProjectGate';
 import RouteError from './RouteError';
+import Skeletons from '../shared/ui/Skeletons';
 
 type PageModule = Promise<{ default: ComponentType }>;
 
@@ -24,7 +25,7 @@ export const router = createBrowserRouter([
     path: '/',
     element: <ProjectGate />,
     errorElement: <RouteError />,
-    HydrateFallback: () => null,
+    HydrateFallback: () => <Skeletons shape="window" />,
     children: [
       {
         errorElement: <RouteError />,

@@ -22,6 +22,7 @@ export default function ProjectGate() {
 
   return (
     <QueryGate
+      skeleton="window"
       query={{
         data: project,
         error: projects.error ?? error,

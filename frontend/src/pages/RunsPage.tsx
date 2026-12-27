@@ -41,7 +41,7 @@ export default function RunsPage() {
         collectionId: collection.id,
         environment_id: environment?.id ?? null,
       }).unwrap();
-      await navigate(`/runs/${run.id}`);
+      await navigate(`/runs/${run.id}`, { viewTransition: true });
     } catch (error) {
       notifyError(error);
     }
