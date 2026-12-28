@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { DESKTOP, load, ROOT } from './config.mjs';
 
 // An AppImage carries the whole web engine, about 80 MB, whatever the program is.
-const INSTALLERS = ['-setup.exe', '.msi', '.deb', '.rpm'];
+const INSTALLERS = ['-setup.exe', '.msi', '.deb', '.rpm', '.dmg'];
 
 function files(folder) {
   if (!existsSync(folder)) return [];

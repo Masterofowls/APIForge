@@ -19,7 +19,7 @@
   <a href="https://github.com/Masterofowls/APIForge/issues/new">Ask a question</a>
 </p>
 
-APIForge is a desktop API client for Windows and Linux. There is no macOS build yet. It needs no APIForge account and sends no telemetry.
+APIForge is a desktop API client for Windows and Linux. macOS builds are experimental and come with releases after 0.5.0. It needs no APIForge account and sends no telemetry.
 
 ![Sending a saved request, previewing it as Python code, comparing two answers and running the collection](.github/readme/demo.gif)
 
@@ -31,6 +31,12 @@ Windows, for the current user:
 
 ```powershell
 irm https://masterofowls.github.io/APIForge/install.ps1 | iex
+```
+
+macOS 11 or newer, Apple silicon and Intel (the app has no Apple certificate):
+
+```sh
+curl -fsSL https://masterofowls.github.io/APIForge/install.sh | sh
 ```
 
 Linux x86_64 (`.deb` with apt, `.rpm` with dnf or zypper, otherwise AppImage in `~/.local/bin`; packages ask for `sudo`):
@@ -95,7 +101,7 @@ npm run check  # shell, interface and backend
 npm run size   # sizes after a build
 ```
 
-Logs are in the data folder of the program: `%APPDATA%\app.apiforge.desktop` on Windows, `~/.local/share/app.apiforge.desktop` on Linux. The full manual is in Russian: [GUIDE.md](GUIDE.md).
+Logs are in the data folder of the program: `%APPDATA%\app.apiforge.desktop` on Windows, `~/.local/share/app.apiforge.desktop` on Linux, `~/Library/Application Support/app.apiforge.desktop` on macOS. The full manual is in Russian: [GUIDE.md](GUIDE.md).
 
 ### In a browser
 
@@ -117,3 +123,7 @@ Then open `http://127.0.0.1:5173`.
 ## Author
 
 [Shtarkman Daniil](https://github.com/Masterofowls)
+
+## License
+
+[MIT](LICENSE)

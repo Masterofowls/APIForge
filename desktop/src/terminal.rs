@@ -98,8 +98,17 @@ fn shell() -> CommandBuilder {
         });
         CommandBuilder::new(if modern { "pwsh.exe" } else { "powershell.exe" })
     } else {
-        let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/bash".into());
+        let fallback = if cfg!(target_os = "macos") {
+            "/bin/zsh"
+        } else {
+            "/bin/bash"
+        };
+        let shell = std::env::var("SHELL").unwrap_or_else(|_| fallback.into());
         let mut command = CommandBuilder::new(shell);
+        // A program started from the dock has a short PATH, a login shell adds the rest.
+        if cfg!(target_os = "macos") {
+            command.arg("-l");
+        }
         command.env("TERM", "xterm-256color");
         command
     }

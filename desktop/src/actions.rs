@@ -1,6 +1,9 @@
 //! What the user asks for outside the page: own commands in the menus of the
 //! icons, and buttons in notifications.
 
+// Notifications of macOS report no clicks.
+#![cfg_attr(target_os = "macos", allow(dead_code))]
+
 use std::sync::Mutex;
 
 use serde::Serialize;

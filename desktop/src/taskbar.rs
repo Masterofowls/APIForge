@@ -17,7 +17,7 @@ use crate::config::Config;
 #[cfg(windows)]
 use crate::config::Place;
 use crate::locale::Language;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 use crate::window;
 
 /// Kept here because the window may not exist when the number changes.
@@ -53,13 +53,20 @@ pub fn show_badge(app: &AppHandle) {
             log::warn!("counter: {error}");
         }
     }
+    #[cfg(target_os = "macos")]
+    if let Some(window) = app.get_webview_window(window::MAIN) {
+        let number = (count > 0).then(|| i64::from(count));
+        if let Err(error) = window.set_badge_count(number) {
+            log::warn!("counter: {error}");
+        }
+    }
     #[cfg(target_os = "linux")]
     launcher::set_count(app, count);
 }
 
 /// `None` takes the bar away.
 pub fn set_progress(app: &AppHandle, percent: Option<u8>, kind: ProgressKind) {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     if let Some(window) = app.get_webview_window(window::MAIN) {
         use tauri::window::{ProgressBarState, ProgressBarStatus};
         let status = match (percent, kind) {

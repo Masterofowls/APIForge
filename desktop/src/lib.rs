@@ -140,6 +140,28 @@ fn try_run() -> anyhow::Result<()> {
             app.state::<terminal::Terminals>().close_all();
             webview::finish(app);
         }
+        // A click on the icon in the dock brings back a window hidden on close.
+        #[cfg(target_os = "macos")]
+        RunEvent::Reopen {
+            has_visible_windows: false,
+            ..
+        } => window::open_later(app),
+        // macOS names opened files in an event and not in the arguments.
+        #[cfg(target_os = "macos")]
+        RunEvent::Opened { urls } => {
+            let opened: Vec<_> = urls
+                .iter()
+                .map(|url| match url.to_file_path() {
+                    Ok(path) => path.display().to_string(),
+                    Err(()) => url.to_string(),
+                })
+                .collect();
+            plugins::remember_opened(app, &opened, std::path::Path::new("/"));
+            // During the start the window does not exist yet, `set_up` creates it.
+            if app.get_webview_window(window::MAIN).is_some() {
+                window::open_later(app);
+            }
+        }
         _ => {}
     });
     Ok(())

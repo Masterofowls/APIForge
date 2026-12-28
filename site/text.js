@@ -14,11 +14,14 @@ export const TEXT = {
     appimage: 'AppImage, runs on most distributions',
     deb: 'Debian and Ubuntu',
     rpm: 'Fedora and openSUSE',
-    dmg: 'Disk image',
+    dmgArm: 'Apple silicon (M1 and newer)',
+    dmgIntel: 'Intel processor',
     size: '{size} MB',
     started: 'The download has started. If nothing happened, press the button above.',
     helpWindows:
       'Windows may warn about an unknown publisher. Press “More info”, then “Run anyway”.',
+    helpmacOS:
+      'The app is not signed with an Apple certificate. If macOS blocks it, allow it in System Settings, Privacy & Security.',
     helpLinux: 'Make the AppImage executable before the first start: chmod +x APIForge_*.AppImage',
     altRequest: "A saved request and the server's JSON answer",
     altPreview: 'The same request as Python code with the secret hidden',
@@ -53,11 +56,14 @@ export const TEXT = {
     appimage: 'AppImage, работает в большинстве дистрибутивов',
     deb: 'Debian и Ubuntu',
     rpm: 'Fedora и openSUSE',
-    dmg: 'Образ диска',
+    dmgArm: 'Apple silicon (M1 и новее)',
+    dmgIntel: 'Процессор Intel',
     size: '{size} МБ',
     started: 'Загрузка началась. Если ничего не произошло, нажмите кнопку выше.',
     helpWindows:
       'Windows может предупредить о неизвестном издателе. Нажмите «Подробнее», затем «Выполнить в любом случае».',
+    helpmacOS:
+      'Программа не подписана сертификатом Apple. Если macOS не открывает её, разрешите запуск в разделе «Конфиденциальность и безопасность» настроек.',
     helpLinux: 'Перед первым запуском сделайте AppImage исполняемым: chmod +x APIForge_*.AppImage',
     terminal: 'Или установите одной командой в терминале:',
     altRequest: 'Сохранённый запрос и ответ сервера в JSON',

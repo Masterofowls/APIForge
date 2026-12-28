@@ -20,6 +20,11 @@ const ARM64 = [
   { ending: '.aarch64.rpm', platforms: ['linux-aarch64-rpm'] },
 ];
 
+const MAC = [
+  { ending: '_aarch64.app.tar.gz', platforms: ['darwin-aarch64', 'darwin-aarch64-app'] },
+  { ending: '_x64.app.tar.gz', platforms: ['darwin-x86_64', 'darwin-x86_64-app'] },
+];
+
 /** GitHub replaces spaces in file names, and the address would no longer fit. */
 export function removeSpaces(folder) {
   for (const name of readdirSync(folder)) {
@@ -30,9 +35,10 @@ export function removeSpaces(folder) {
 export function manifest(folder, address, version, date = new Date()) {
   const names = readdirSync(folder);
   const platforms = {};
-  // ARM may be taken out of the build, but not a part of it by mistake.
-  const hasArm = ARM64.some(({ ending }) => names.some((name) => name.endsWith(ending)));
-  for (const { ending, platforms: keys } of hasArm ? [...X64, ...ARM64] : X64) {
+  // ARM and macOS may be taken out of the build, but not a part of one by mistake.
+  const built = (group) =>
+    group.some(({ ending }) => names.some((name) => name.endsWith(ending))) ? group : [];
+  for (const { ending, platforms: keys } of [...X64, ...built(ARM64), ...built(MAC)]) {
     const found = names.filter((name) => name.endsWith(ending));
     if (found.length !== 1) {
       throw new Error(`${folder} must have one file *${ending}, found ${found.length}`);

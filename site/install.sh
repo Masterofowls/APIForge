@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the newest APIForge release on Linux.
+# Installs the newest APIForge release on Linux and macOS.
 #
 #   curl -fsSL https://masterofowls.github.io/APIForge/install.sh | sh
 #   wget -qO-  https://masterofowls.github.io/APIForge/install.sh | sh
@@ -88,24 +88,58 @@ EOF
   say "if it does not start, install FUSE 2 (the libfuse2 or fuse-libs package)"
 }
 
+install_dmg() {
+  apps="${APIFORGE_APPS:-/Applications}"
+  [ -w "$apps" ] || apps="$HOME/Applications"
+  mkdir -p "$apps" "$work/image"
+  hdiutil attach "$1" -nobrowse -readonly -quiet -mountpoint "$work/image" ||
+    fail "the disk image did not open"
+  # The old copy goes away only when the new one is complete.
+  rm -rf "$apps/APIForge.app.new"
+  cp -R "$work/image/APIForge.app" "$apps/APIForge.app.new" || fail "the program was not copied"
+  rm -rf "$apps/APIForge.app"
+  mv "$apps/APIForge.app.new" "$apps/APIForge.app"
+  say "installed to $apps/APIForge.app"
+}
+
+checksum() {
+  if has sha256sum; then
+    sha256sum "$1"
+  else
+    shasum -a 256 "$1"
+  fi
+}
+
 # Everything runs from here, so a download cut short does nothing.
 main() {
-  [ "$(uname -s)" = Linux ] || fail "this script is for Linux only"
-  case "$(uname -m)" in
-    x86_64 | amd64) ;;
-    *) fail "there are builds for x86_64 only, this computer is $(uname -m)" ;;
-  esac
-
-  package="${APIFORGE_PACKAGE:-$(detect_package)}"
-  case "$package" in
-    deb) ending=_amd64.deb ;;
-    rpm) ending=.x86_64.rpm ;;
-    appimage) ending=_amd64.AppImage ;;
-    *) fail "unknown APIFORGE_PACKAGE: $package (deb, rpm or appimage)" ;;
+  system=$(uname -s)
+  case "$system" in
+    Linux)
+      case "$(uname -m)" in
+        x86_64 | amd64) ;;
+        *) fail "there are Linux builds for x86_64 only, this computer is $(uname -m)" ;;
+      esac
+      package="${APIFORGE_PACKAGE:-$(detect_package)}"
+      case "$package" in
+        deb) ending=_amd64.deb ;;
+        rpm) ending=.x86_64.rpm ;;
+        appimage) ending=_amd64.AppImage ;;
+        *) fail "unknown APIFORGE_PACKAGE: $package (deb, rpm or appimage)" ;;
+      esac
+      ;;
+    Darwin)
+      package=dmg
+      case "$(uname -m)" in
+        arm64) ending=_aarch64.dmg ;;
+        x86_64) ending=_x64.dmg ;;
+        *) fail "there is no build for $(uname -m)" ;;
+      esac
+      ;;
+    *) fail "this script is for Linux and macOS only" ;;
   esac
 
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
+  trap '[ -d "$work/image" ] && hdiutil detach "$work/image" -quiet; rm -rf "$work"' EXIT
   trap 'exit 1' HUP INT TERM
   # apt reads the package as its own unprivileged user.
   chmod 755 "$work"
@@ -123,7 +157,7 @@ main() {
   file="$work/${url##*/}"
   say "downloading ${url##*/}"
   fetch "$url" "$file" || fail "the download failed"
-  sum=$(sha256sum "$file")
+  sum=$(checksum "$file")
   [ "sha256:${sum%% *}" = "$digest" ] || fail "the checksum does not match, nothing was installed"
   chmod 644 "$file"
 
@@ -139,6 +173,7 @@ main() {
       fi
       ;;
     appimage) install_appimage "$file" ;;
+    dmg) install_dmg "$file" ;;
   esac
   say "done"
 }

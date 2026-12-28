@@ -425,7 +425,7 @@ export function tauriConfig(app, folder, { bundle = false, signed = false, deskt
       shortDescription: app.app.description,
       category: app.app.category,
       createUpdaterArtifacts: signed,
-      icon: ['32x32.png', '128x128.png', '128x128@2x.png', 'icon.ico', 'icon.png'].map(
+      icon: ['32x32.png', '128x128.png', '128x128@2x.png', 'icon.icns', 'icon.ico', 'icon.png'].map(
         (name) => `${icons}/${name}`,
       ),
       resources,
@@ -436,6 +436,9 @@ export function tauriConfig(app, folder, { bundle = false, signed = false, deskt
         role: 'Editor',
       })),
       linux: { deb: { desktopTemplate }, rpm: { desktopTemplate } },
+      // Without an Apple certificate the program is signed ad hoc: Apple silicon
+      // does not start unsigned code.
+      macOS: { signingIdentity: '-', hardenedRuntime: false, minimumSystemVersion: '11.0' },
     },
     plugins,
   };

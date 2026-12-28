@@ -65,14 +65,14 @@ function showFiles() {
       ),
     ),
   );
-  byId('help').textContent =
-    files.length && state.os !== 'macos' ? t(`help${SYSTEMS[state.os]}`) : '';
+  byId('help').textContent = files.length ? t(`help${SYSTEMS[state.os]}`) : '';
   let note = state.started ? t('started') : '';
   if (!state.os) note = t('choose');
   else if (state.os === 'macos' && !files.length) note = t('macos');
   byId('note').textContent = note;
 
-  const commands = COMMANDS[state.os] ?? [];
+  // Until a release has files for macOS, its command would only report that.
+  const commands = state.os === 'macos' && !files.length ? [] : (COMMANDS[state.os] ?? []);
   byId('terminal').hidden = commands.length === 0;
   byId('commands').textContent = commands.join('\n');
 

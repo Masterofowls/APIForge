@@ -3,6 +3,7 @@ name = "desktop"
 version = "0.1.0"
 description = "Desktop shell for any frontend and any backend"
 edition = "2024"
+license = "MIT"
 rust-version = "1.95"
 publish = false
 

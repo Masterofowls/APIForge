@@ -21,7 +21,7 @@ export interface DesktopState {
   version: string;
   /** `main` or a name from `[window.extra]` in app.toml. */
   window: string;
-  platform: 'windows' | 'linux' | 'browser';
+  platform: 'windows' | 'linux' | 'macos' | 'browser';
   dev: boolean;
   style: Style;
   backdrop: boolean;

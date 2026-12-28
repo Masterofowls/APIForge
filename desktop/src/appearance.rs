@@ -1,5 +1,8 @@
 //! How the system looks: its interface style and accent color.
 
+// The accent of macOS is not read, so its colors are never built there.
+#![cfg_attr(target_os = "macos", allow(dead_code))]
+
 use serde::Serialize;
 
 use crate::config::Style;

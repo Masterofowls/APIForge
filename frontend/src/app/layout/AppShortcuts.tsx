@@ -16,7 +16,7 @@ export default function AppShortcuts() {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if (!event.ctrlKey && event.key !== 'F1') return;
+      if (!event.ctrlKey && !event.metaKey && event.key !== 'F1') return;
       if (event.altKey || document.querySelector('[role="dialog"]')) return;
       if (event.key === 'F1' || (event.shiftKey && event.code === 'KeyP')) {
         setOverlays({ palette: 'commands' });

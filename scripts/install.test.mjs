@@ -14,6 +14,8 @@ const NAMES = [
   'APIForge_0.5.0_amd64.AppImage',
   'APIForge_0.5.0_amd64.deb',
   'APIForge_0.5.0_x64-setup.exe',
+  'APIForge_0.5.0_aarch64.dmg',
+  'APIForge_0.5.0_x64.dmg',
 ];
 const release = (digest) => ({
   tag_name: 'v0.5.0',
@@ -38,7 +40,11 @@ const hasShell = spawnSync('sh', ['-c', 'exit 0']).status === 0;
 describe.skipIf(!hasShell)('install.sh', () => {
   // The programs the script calls, replaced by ones that only take notes.
   const STUBS = {
-    uname: 'if [ "$1" = -s ]; then echo Linux; else echo "${MACHINE:-x86_64}"; fi',
+    uname: 'if [ "$1" = -s ]; then echo "${SYSTEM:-Linux}"; else echo "${MACHINE:-x86_64}"; fi',
+    hdiutil: `echo "hdiutil $1" >>"$LOG"
+[ "$1" = attach ] || exit 0
+while [ $# -gt 1 ]; do [ "$1" = -mountpoint ] && mount=$2; shift; done
+mkdir -p "$mount/APIForge.app" && cp package "$mount/APIForge.app/program"`,
     id: 'echo 1000',
     sudo: '"$@"',
     'apt-get': 'echo "apt-get $*" >>"$LOG"',
@@ -89,10 +95,21 @@ case $1 in *api.github.com*) cp release.json "$out" ;; *) cp package "$out" ;; e
     ).toContain('Name=APIForge');
   });
 
+  it.each(['arm64', 'x86_64'])('copies the program from the disk image on a %s Mac', (MACHINE) => {
+    mkdirSync(join(work, 'apps'));
+    const result = run({ env: { SYSTEM: 'Darwin', MACHINE, APIFORGE_APPS: 'apps' } });
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain(MACHINE === 'arm64' ? '_aarch64.dmg' : '_x64.dmg');
+    expect(readFileSync(join(work, 'apps/APIForge.app/program'), 'utf8')).toBe(CONTENT);
+    expect(result.log).toContain('hdiutil detach');
+  });
+
   it.each([
     ['a wrong checksum', { digest: `sha256:${'0'.repeat(64)}` }, 'does not match'],
     ['no checksum', { digest: null }, 'no checksum'],
     ['another processor', { env: { MACHINE: 'aarch64' } }, 'x86_64 only'],
+    ['another system', { env: { SYSTEM: 'FreeBSD' } }, 'Linux and macOS only'],
     ['an unknown package', { env: { APIFORGE_PACKAGE: 'snap' } }, 'unknown'],
   ])('installs nothing with %s', (_, options, message) => {
     const result = run(options);

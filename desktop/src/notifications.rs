@@ -1,10 +1,16 @@
 //! Notifications of the system, with buttons and a field for an answer.
 
+// macOS shows only the title and the text.
+#![cfg_attr(target_os = "macos", allow(dead_code))]
+
 #[cfg(all(feature = "notification", target_os = "linux"))]
 #[path = "notifications/linux.rs"]
 mod system;
 #[cfg(all(feature = "notification", windows))]
 #[path = "notifications/windows.rs"]
+mod system;
+#[cfg(all(feature = "notification", target_os = "macos"))]
+#[path = "notifications/macos.rs"]
 mod system;
 
 use serde::Deserialize;

@@ -11,7 +11,10 @@ export const PACKAGES = {
     { id: 'deb', ending: '_amd64.deb' },
     { id: 'rpm', ending: '.x86_64.rpm' },
   ],
-  macos: [{ id: 'dmg', ending: '.dmg' }],
+  macos: [
+    { id: 'dmgArm', ending: '_aarch64.dmg' },
+    { id: 'dmgIntel', ending: '_x64.dmg' },
+  ],
 };
 
 const SITE = 'https://masterofowls.github.io/APIForge';
@@ -20,6 +23,7 @@ const SITE = 'https://masterofowls.github.io/APIForge';
 export const COMMANDS = {
   windows: [`irm ${SITE}/install.ps1 | iex`],
   linux: [`curl -fsSL ${SITE}/install.sh | sh`, `wget -qO- ${SITE}/install.sh | sh`],
+  macos: [`curl -fsSL ${SITE}/install.sh | sh`],
 };
 
 /** `null` for phones, tablets and anything unknown: nothing is preselected for them. */

@@ -42,6 +42,16 @@ describe('manifest', () => {
     expect(Object.keys(platforms)).toHaveLength(7);
   });
 
+  it('adds macOS when it was built, and then both processors', () => {
+    const names = ['_aarch64.app.tar.gz', '_x64.app.tar.gz'].map((ending) => `App_1.2.3${ending}`);
+    add(names);
+    const { platforms } = manifest(folder, 'https://example.com', '1.2.3');
+    expect(platforms['darwin-aarch64'].url).toContain('_aarch64.app.tar.gz');
+    expect(platforms['darwin-x86_64'].url).toContain('_x64.app.tar.gz');
+    rmSync(join(folder, names[1]));
+    expect(() => manifest(folder, 'https://example.com', '1.2.3')).toThrow('_x64.app.tar.gz');
+  });
+
   it('adds ARM when it was built, and then all of it', () => {
     add(ARM);
     const { platforms } = manifest(folder, 'https://example.com', '1.2.3');

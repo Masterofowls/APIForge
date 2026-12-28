@@ -19,7 +19,7 @@
   <a href="https://github.com/Masterofowls/APIForge/issues/new">Задать вопрос</a>
 </p>
 
-APIForge — клиент API для Windows и Linux. Сборки для macOS пока нет. Учётная запись APIForge не нужна, телеметрии нет.
+APIForge — клиент API для Windows и Linux. Сборки для macOS экспериментальные и появятся в выпусках после 0.5.0. Учётная запись APIForge не нужна, телеметрии нет.
 
 ![Отправка сохранённого запроса, код на Python, сравнение двух ответов и прогон коллекции](.github/readme/demo-ru.gif)
 
@@ -31,6 +31,12 @@ Windows, для текущего пользователя:
 
 ```powershell
 irm https://masterofowls.github.io/APIForge/install.ps1 | iex
+```
+
+macOS 11 и новее, Apple silicon и Intel (у программы нет сертификата Apple):
+
+```sh
+curl -fsSL https://masterofowls.github.io/APIForge/install.sh | sh
 ```
 
 Linux x86_64 (`.deb` там, где есть apt, `.rpm` с dnf или zypper, иначе AppImage в `~/.local/bin`; пакеты запросят `sudo`):
@@ -95,7 +101,7 @@ npm run check  # оболочка, интерфейс и backend
 npm run size   # размеры после сборки
 ```
 
-Журналы лежат в папке данных программы: `%APPDATA%\app.apiforge.desktop` в Windows, `~/.local/share/app.apiforge.desktop` в Linux. Все функции описаны в [руководстве](GUIDE.md).
+Журналы лежат в папке данных программы: `%APPDATA%\app.apiforge.desktop` в Windows, `~/.local/share/app.apiforge.desktop` в Linux, `~/Library/Application Support/app.apiforge.desktop` в macOS. Все функции описаны в [руководстве](GUIDE.md).
 
 ### В браузере
 
@@ -117,3 +123,7 @@ npm run dev
 ## Автор
 
 [Shtarkman Daniil](https://github.com/Masterofowls)
+
+## Лицензия
+
+[MIT](LICENSE)

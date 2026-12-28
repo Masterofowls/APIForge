@@ -38,6 +38,8 @@ jobs:
         include:
           - { os: windows-2025, name: windows-x64 }
           - { os: ubuntu-22.04, name: linux-x64 }
+          - { os: macos-15, name: macos-arm64 }
+          - { os: macos-15-intel, name: macos-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -93,8 +95,15 @@ jobs:
         run: |
           mkdir out
           find desktop/target/release/bundle -type f \( -name '*-setup.exe*' -o -name '*.msi*' \
-            -o -name '*.deb*' -o -name '*.rpm*' -o -name '*.AppImage*' \) ! -name 'linuxdeploy*' \
-            -exec cp {} out/ \;
+            -o -name '*.deb*' -o -name '*.rpm*' -o -name '*.AppImage*' -o -path '*/dmg/*.dmg' \) \
+            ! -name 'linuxdeploy*' -exec cp {} out/ \;
+          # The archive of the updater has the same name for both processors, so
+          # it takes the one of the disk image.
+          for archive in desktop/target/release/bundle/macos/*.app.tar.gz*; do
+            [[ -f "$archive" ]] || continue
+            image=$(ls out/*.dmg)
+            cp "$archive" "${image%.dmg}.app.tar.gz${archive##*.app.tar.gz}"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.name }}
@@ -148,5 +157,44 @@ jobs:
         if: always()
         with:
           name: window-${{ matrix.os }}-${{ matrix.package }}
+          path: window.png
+          if-no-files-found: ignore
+
+  # Only that the installed program starts together with its backend.
+  smoke-macos:
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, package: macos-arm64 }
+          - { os: macos-15-intel, package: macos-x64 }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-${{ matrix.package }}
+          path: packages
+      - name: Install
+        run: |
+          hdiutil attach packages/*.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image"
+          cp -R "$RUNNER_TEMP/image/APIForge.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/image"
+          codesign --verify --verbose /Applications/APIForge.app
+      - name: Start the program
+        run: |
+          open /Applications/APIForge.app
+          sleep 60
+          screencapture -x window.png || true
+          pgrep -x apiforge
+          pgrep -f Resources/backend/apiforge-backend
+      - name: Show the logs
+        if: always()
+        run: tail -n 100 "$HOME"/Library/Logs/app.apiforge.desktop/*.log || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: window-${{ matrix.package }}
           path: window.png
           if-no-files-found: ignore
