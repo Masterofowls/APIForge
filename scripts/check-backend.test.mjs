@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkBackend, find } from './check-backend.mjs';
+import { checkBackend, find, packaged } from './check-backend.mjs';
 
 // Does everything right unless an argument names a mistake.
 const SERVER = `
@@ -56,6 +56,16 @@ async function failures(mistakes, { mode = 'static', ...backend } = {}) {
   const { results, output } = await checkBackend(app, folder);
   return { failed: results.filter(({ ok }) => !ok).map(({ text }) => text), results, output };
 }
+
+describe('packaged', () => {
+  it('starts the program from the package instead of the development command', () => {
+    const release = { bundle: 'dist/server', program: 'server' };
+    const app = { backend: { mode: 'process', dev: { program: 'uv' }, release } };
+    const { dev } = packaged(app, '/project').backend;
+    expect(dev.dir).toBe('dist/server');
+    expect(dev.program).toMatch(/project[\\/]dist[\\/]server[\\/]server(\.exe)?$/);
+  });
+});
 
 describe('checkBackend', () => {
   it('accepts a backend that follows the rules', async () => {

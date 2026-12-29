@@ -1,7 +1,10 @@
 // Starts the backend from app.toml as the program does and says what is wrong
 // with it. It knows only HTTP, so the language does not matter.
 //
-//   node scripts/check-backend.mjs [--app <folder>]
+//   node scripts/check-backend.mjs [--app <folder>] [--built [<package folder>]]
+//
+// --built starts the packaged backend instead of the development command and
+// only waits for it to answer: a missing library shows nowhere else.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -150,7 +153,7 @@ function adviceFor(last) {
  * @param {string} folder the folder of app.toml
  * @returns {Promise<{ results: { ok: boolean, text: string, advice?: string }[], output: string }>}
  */
-export async function checkBackend(app, folder) {
+export async function checkBackend(app, folder, { startOnly = false } = {}) {
   const { backend, frontend } = app;
   const results = [];
   const report = (ok, text, advice) => {
@@ -206,6 +209,7 @@ export async function checkBackend(app, folder) {
     ) {
       return { results, output: main?.output ?? '' };
     }
+    if (startOnly) return { results, output: main.output };
 
     await checkToken(report, health, token);
     if (frontend.mode === 'static') await checkOrigins(report, health, bearer);
@@ -329,11 +333,24 @@ async function checkShutdown(report, address, bearer, main) {
   );
 }
 
+/** The same app, started from the package that goes into the installer. */
+export function packaged(app, folder, bundle = app.backend.release.bundle) {
+  const { program, args = [] } = app.backend.release;
+  // The program is looked for from the folder of app.toml, so give its whole path.
+  const whole = resolve(folder, bundle, `${program}${isWindows ? '.exe' : ''}`);
+  const dev = { dir: bundle, program: whole, args };
+  return { ...app, backend: { ...app.backend, dev } };
+}
+
 if (import.meta.main) {
   const position = process.argv.indexOf('--app');
   const folder = position > 0 ? resolve(process.argv[position + 1]) : ROOT;
+  const built = process.argv.indexOf('--built');
+  const bundle = built > 0 ? process.argv[built + 1] : undefined;
   try {
-    const { results, output } = await checkBackend(load(folder), folder);
+    const app = load(folder);
+    const checked = built > 0 ? packaged(app, folder, bundle) : app;
+    const { results, output } = await checkBackend(checked, folder, { startOnly: built > 0 });
     for (const { ok, text, advice } of results) {
       console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`);
       if (advice) console.log(`     ${advice.replaceAll('\n', '\n     ')}`);

@@ -16,7 +16,7 @@ features = [
 # Version 0.2 had the same identifier, so its copies update themselves to this one.
 id = "app.apiforge.desktop"
 name = "APIForge"
-version = "0.6.0"
+version = "0.6.1"
 # Version 0.2 took it from the identifier. The installer finds that copy by it.
 publisher = "apiforge"
 binary = "apiforge"

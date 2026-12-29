@@ -89,6 +89,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.signed && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.signed && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           APPIMAGE_EXTRACT_AND_RUN: '1'
+      # The tests run in the environment that built it, where every library is at hand.
+      - name: Start the packaged backend
+        run: node scripts/check-backend.mjs --built
       - name: Compare sizes with the limits in app.toml
         run: npm run size
       - name: Collect the packages
