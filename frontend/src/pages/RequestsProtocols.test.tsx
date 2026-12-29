@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { flushSync } from 'react-dom';
 import { expect, it } from 'vitest';
 import { renderPage, type Backend } from '../test/renderPage';
 import RequestsPage from './RequestsPage';
@@ -37,6 +38,27 @@ it('connects a WebSocket, shows messages and disconnects', async () => {
   expect(await within(panel).findByText('hello')).toBeVisible();
   expect(within(panel).getByRole('status')).toHaveTextContent('Соединение закрыто.');
   expect(sent).toMatchObject([{ spec: { protocol: 'websocket', method: 'WS' } }]);
+});
+
+it('stays disconnected after the button is pressed', async () => {
+  let opened = 0;
+  const user = await openDraft(
+    {
+      'POST /streams': () => ({ id: `s${(opened += 1)}`, can_send: true }),
+      'GET /streams/s1': () => new Promise(() => {}),
+    },
+    'ws://x/chat',
+  );
+  await pickMethod(user, 'WS');
+  await user.click(screen.getByRole('button', { name: 'Подключиться' }));
+  const stop = await screen.findByRole('button', { name: 'Отключиться' });
+  // A browser draws the change before it runs the default action of the click.
+  const draw = () => flushSync(() => {});
+  document.addEventListener('click', draw);
+  await user.click(stop);
+  document.removeEventListener('click', draw);
+  expect(await screen.findByRole('button', { name: 'Подключиться' })).toBeVisible();
+  expect(opened).toBe(1);
 });
 
 it('loads gRPC methods and fills the example message', async () => {

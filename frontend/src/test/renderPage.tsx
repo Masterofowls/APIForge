@@ -33,7 +33,7 @@ export function renderPage(page: ReactNode, backend: Backend, path = '/', url = 
     const isJson = request.headers.get('content-type')?.includes('json');
     const text = isJson ? await request.clone().text() : '';
     const handler = backend[`${request.method} ${path}`] ?? (() => []);
-    const answer = handler(text ? JSON.parse(text) : undefined);
+    const answer = await handler(text ? JSON.parse(text) : undefined);
     if (answer instanceof Failure) {
       const error = { code: answer.code, message: '', details: {} };
       return Response.json({ error }, { status: 422 });

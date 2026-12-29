@@ -177,16 +177,25 @@ export default function RequestBar(props: Props) {
       <Button onClick={onSave} disabled={!isDirty(tab) && !!tab.requestId}>
         {t('common.save')}
       </Button>
+      {/* Keys keep these apart: a stop button that turned into the submit button in place
+          would submit the form with the same click. */}
       {connection === 'open' ? (
-        <Button variant="outlined" color="error" onClick={onStop} sx={{ minWidth: 96 }}>
+        <Button
+          key="disconnect"
+          variant="outlined"
+          color="error"
+          onClick={onStop}
+          sx={{ minWidth: 96 }}
+        >
           {t('streams.disconnect')}
         </Button>
       ) : pending ? (
-        <Button variant="outlined" color="error" onClick={onStop} sx={{ minWidth: 96 }}>
+        <Button key="stop" variant="outlined" color="error" onClick={onStop} sx={{ minWidth: 96 }}>
           {t('requests.stop')}
         </Button>
       ) : (
         <Button
+          key="send"
           type="submit"
           variant="contained"
           disabled={!draft.url.trim()}

@@ -162,9 +162,7 @@ function ResponseView(props: ResponseViewProps) {
 
   return (
     <>
-      {type === 'text/event-stream' && (
-        <Alert severity="info">{t('response.event_stream')}</Alert>
-      )}
+      {type === 'text/event-stream' && <Alert severity="info">{t('response.event_stream')}</Alert>}
       <Stack
         direction="row"
         role="status"

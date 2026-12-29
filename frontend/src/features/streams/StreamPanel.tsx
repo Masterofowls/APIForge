@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, memo, Suspense, useLayoutEffect, useRef } from 'react';
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
 import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
@@ -14,7 +14,6 @@ import { errorText } from '../../shared/api/errors';
 import type { RequestSpec, StreamEvent } from '../../shared/api/types';
 import { formatJson } from '../../shared/lib/json';
 import { monoFamily } from '../../shared/theme/themePrimitives';
-import { appearSx } from '../../shared/ui/motion';
 import { panelSx } from '../../shared/ui/panel';
 import { useNotify } from '../../shared/ui/useNotify';
 import { useVariableHints } from '../environments/useVariableHints';
@@ -47,9 +46,17 @@ export default function StreamPanel(props: Props) {
   const [send] = useSendStreamMessageMutation();
   const log = useRef<HTMLOListElement>(null);
   const count = stream?.events.at(-1)?.index;
-  useEffect(() => {
-    log.current?.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+  // The list follows new messages until the reader scrolls up.
+  const follows = useRef(true);
+  useLayoutEffect(() => {
+    const list = log.current;
+    if (count === undefined) follows.current = true;
+    else if (list && follows.current) list.scrollTop = list.scrollHeight;
   }, [count]);
+  const handleScroll = () => {
+    const list = log.current;
+    if (list) follows.current = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+  };
 
   const live = !!stream && !stream.closed;
   const canSend = live && stream.canSend && !!stream.id;
@@ -91,6 +98,7 @@ export default function StreamPanel(props: Props) {
       <Box
         component="ol"
         ref={log}
+        onScroll={handleScroll}
         aria-label={t('streams.messages')}
         aria-live="polite"
         tabIndex={0}
@@ -143,7 +151,7 @@ export default function StreamPanel(props: Props) {
   );
 }
 
-function Message({ event }: { event: StreamEvent }) {
+const Message = memo(function Message({ event }: { event: StreamEvent }) {
   const { t } = useTranslation();
   const Icon = ICONS[event.kind];
   return (
@@ -172,26 +180,23 @@ function Message({ event }: { event: StreamEvent }) {
       </Typography>
     </Stack>
   );
-}
+});
 
 /** A server-sent event as a message in a chat: who, when, and what it says. */
-function ServerEvent({ event }: { event: StreamEvent }) {
+const ServerEvent = memo(function ServerEvent({ event }: { event: StreamEvent }) {
   return (
     <Box
       component="li"
-      sx={[
-        appearSx,
-        {
-          width: 'fit-content',
-          maxWidth: 'min(720px, 100%)',
-          my: 0.75,
-          px: 1.5,
-          py: 1,
-          borderRadius: 3,
-          borderBottomLeftRadius: 4,
-          bgcolor: 'action.hover',
-        },
-      ]}
+      sx={{
+        width: 'fit-content',
+        maxWidth: 'min(720px, 100%)',
+        my: 0.75,
+        px: 1.5,
+        py: 1,
+        borderRadius: 3,
+        borderBottomLeftRadius: 4,
+        bgcolor: 'action.hover',
+      }}
     >
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline' }}>
         <Typography variant="body2" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
@@ -216,4 +221,4 @@ function ServerEvent({ event }: { event: StreamEvent }) {
       </Box>
     </Box>
   );
-}
+});

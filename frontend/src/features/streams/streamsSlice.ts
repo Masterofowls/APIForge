@@ -5,6 +5,8 @@ import { tabClosed, type RequestTab } from '../requests/workspaceSlice';
 
 const MAX_SHOWN = 500;
 const WAIT_SECONDS = 20;
+/** A busy feed is drawn a few times a second, not once for every event. */
+const PAUSE_MS = 200;
 
 export type TabStream = {
   /** `null` while the connection is being set up. */
@@ -99,6 +101,7 @@ export const connectStream = createAsyncThunk<
       after = page.events.at(-1)?.index ?? after;
       dispatch(received({ tabId, ...page }));
       if (page.closed) return;
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
     }
   } catch (error) {
     if (current()) dispatch(failed({ tabId, error }));

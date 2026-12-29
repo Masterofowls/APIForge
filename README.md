@@ -19,7 +19,7 @@
   <a href="https://github.com/Masterofowls/APIForge/issues/new">Ask a question</a>
 </p>
 
-APIForge is a desktop API client for Windows and Linux. macOS builds are experimental and come with releases after 0.5.0. It needs no APIForge account and sends no telemetry.
+APIForge is a desktop API client for Windows and Linux. macOS builds are experimental and come with releases from 0.6.0. It needs no APIForge account and sends no telemetry.
 
 ![Sending a saved request, previewing it as Python code, comparing two answers and running the collection](.github/readme/demo.gif)
 

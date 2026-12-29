@@ -19,7 +19,7 @@
   <a href="https://github.com/Masterofowls/APIForge/issues/new">Задать вопрос</a>
 </p>
 
-APIForge — клиент API для Windows и Linux. Сборки для macOS экспериментальные и появятся в выпусках после 0.5.0. Учётная запись APIForge не нужна, телеметрии нет.
+APIForge — клиент API для Windows и Linux. Сборки для macOS экспериментальные и идут в выпусках начиная с 0.6.0. Учётная запись APIForge не нужна, телеметрии нет.
 
 ![Отправка сохранённого запроса, код на Python, сравнение двух ответов и прогон коллекции](.github/readme/demo-ru.gif)
 
