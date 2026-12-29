@@ -42,7 +42,7 @@ class Stream:
         self._changed = threading.Condition()
         self.on_close: Callable[[], None] | None = None
 
-    def add(self, kind: str, text: str = "") -> None:
+    def add(self, kind: str, text: str = "", event: str = "", id: str = "") -> None:
         with self._changed:
             self._count += 1
             self._events.append(
@@ -50,6 +50,9 @@ class Stream:
                     "index": self._count,
                     "kind": kind,
                     "text": self._mask(text)[:MAX_EVENT_TEXT],
+                    # The name and the identifier of a server-sent event.
+                    "event": self._mask(event),
+                    "id": self._mask(id),
                     "time": time.time(),
                 }
             )

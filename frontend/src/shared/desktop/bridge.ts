@@ -54,6 +54,10 @@ export type DesktopBridge = {
   saveSettings(changes: Partial<DesktopSettings>): Promise<void>;
   setAutostart(enabled: boolean): Promise<void>;
   openExternal(url: string): Promise<void>;
+  /** A web address in a window of the program. */
+  openPreview(url: string): Promise<void>;
+  /** `null` when the user closed the window without choosing. */
+  pickFolder(): Promise<string | null>;
   setProgress(percent: number | null): Promise<void>;
   /** An address for `fetch` that reads the file. */
   fileUrl(path: string): string;

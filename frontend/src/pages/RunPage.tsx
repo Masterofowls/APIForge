@@ -13,15 +13,18 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
 import { useAppDispatch } from '../app/store';
 import AssertionResults from '../features/requests/AssertionResults';
+import { runReport } from '../features/runs/runReport';
 import RunStatusChip from '../features/runs/RunStatusChip';
 import { api, useCancelRunMutation, useDeleteRunMutation, useGetRunQuery } from '../shared/api/api';
 import { describeError } from '../shared/api/errors';
-import type { RunResult } from '../shared/api/types';
+import type { RunDetail, RunResult } from '../shared/api/types';
+import { copyText } from '../shared/lib/clipboard';
 import { formatDateTime, formatDuration } from '../shared/lib/format';
 import { monoFamily } from '../shared/theme/themePrimitives';
 import ConfirmDialog from '../shared/ui/ConfirmDialog';
 import MethodLabel from '../shared/ui/MethodLabel';
 import Page from '../shared/ui/Page';
+import StatusCode from '../shared/ui/StatusCode';
 import QueryGate from '../shared/ui/QueryGate';
 import { statusTone, toneColor } from '../shared/ui/tones';
 import { useNotify } from '../shared/ui/useNotify';
@@ -33,7 +36,7 @@ export default function RunPage() {
   const { runId = '' } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { notifyError } = useNotify();
+  const { notify, notifyError } = useNotify();
   const [deleting, setDeleting] = useState(false);
   const known = api.endpoints.getRun.useQueryState(runId);
   const query = useGetRunQuery(runId, {
@@ -44,6 +47,15 @@ export default function RunPage() {
   const [deleteRun] = useDeleteRunMutation();
   const run = query.data;
   const status = run?.status;
+
+  async function copyErrors({ results }: RunDetail) {
+    try {
+      await copyText(runReport(results));
+      notify(t('common.copied'));
+    } catch {
+      notify(t('common.copy_failed'), 'error');
+    }
+  }
 
   useEffect(() => {
     if (status && status !== 'running') {
@@ -68,6 +80,9 @@ export default function RunPage() {
             >
               {t('runs.cancel')}
             </Button>
+          )}
+          {run && run.failed > 0 && (
+            <Button onClick={() => void copyErrors(run)}>{t('response.copy_errors')}</Button>
           )}
           {status && status !== 'running' && (
             <Button color="error" onClick={() => setDeleting(true)}>
@@ -160,7 +175,7 @@ function ResultRow({ result }: { result: RunResult }) {
               component="span"
               sx={{ fontFamily: monoFamily, color: toneColor(statusTone(result.status_code)) }}
             >
-              {result.status_code}
+              <StatusCode code={result.status_code} grpc={result.method === 'GRPC'} />
             </Box>
           )}
           <Box component="span" sx={{ color: 'text.secondary' }}>

@@ -22,6 +22,8 @@
     "allow-save-settings",
     "allow-set-autostart",
     "allow-open-window",
+    "allow-open-preview",
+    "allow-pick-folder",
     "allow-take-opened",
     "allow-notify",
     "allow-take-actions",

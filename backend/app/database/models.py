@@ -180,3 +180,12 @@ class RunResult(Base):
     iteration: Mapped[int | None]
     error: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     assertions: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+
+
+class AssistantUsage(Base):
+    """Messages of the assistant that a GitHub account has used."""
+
+    __tablename__ = "assistant_usage"
+
+    account: Mapped[str] = mapped_column(String(32), primary_key=True)
+    used: Mapped[int] = mapped_column(default=0)

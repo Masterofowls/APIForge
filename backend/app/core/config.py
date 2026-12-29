@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from pydantic import Field
@@ -16,6 +17,11 @@ class Settings(BaseSettings):
     origins: str = ""
     # Public: the identifier of the OAuth app that signs in with a device code.
     github_client_id: str = "Ov23liu55jrCe3cwyLMj"
+    # The development command puts it into the environment from the encrypted .env.local.
+    groq_api_key: str = Field(
+        default_factory=lambda: os.environ.get("GROQ_API_KEY", ""),
+        repr=False,
+    )
     database_url: str | None = Field(default=None, repr=False)
 
     @property

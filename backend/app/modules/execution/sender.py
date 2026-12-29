@@ -18,6 +18,8 @@ class Sender:
         self._session_factory = session_factory
         self.find_file = file_lookup(session_factory, files_dir)
         self.tokens = TokenCache()
+        # Set by the page: only requests to local addresses are sent.
+        self.offline = False
 
     def send(
         self,
@@ -39,6 +41,7 @@ class Sender:
             jar=jar,
             network=network,
             tokens=self.tokens,
+            offline=self.offline,
         )
         if jar is not None and (cookies := dump_jar(jar)) != stored:
             with self._session_factory() as session:

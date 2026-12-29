@@ -83,6 +83,31 @@ pub fn open_external(app: AppHandle, url: Url) {
 }
 
 #[tauri::command(async)]
+pub fn open_preview(app: AppHandle, url: Url) -> Answer {
+    window::open_preview(&app, url).map_err(text)
+}
+
+/// The system's choice of a folder. `None` when it was closed without one.
+#[tauri::command(async)]
+#[cfg_attr(not(feature = "dialog"), expect(unused_variables))]
+pub fn pick_folder(window: WebviewWindow) -> Answer<Option<PathBuf>> {
+    #[cfg(feature = "dialog")]
+    {
+        use tauri_plugin_dialog::DialogExt as _;
+        let chosen = window
+            .dialog()
+            .file()
+            .set_parent(&window)
+            .blocking_pick_folder();
+        chosen
+            .map(|folder| folder.into_path().map_err(text))
+            .transpose()
+    }
+    #[cfg(not(feature = "dialog"))]
+    Err("the feature \"dialog\" is off in app.toml".into())
+}
+
+#[tauri::command(async)]
 pub fn show_edit_menu(window: WebviewWindow, editable: bool) -> Answer {
     menus::show_edit(&window, editable).map_err(text)
 }

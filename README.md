@@ -57,6 +57,9 @@ wget -qO- https://masterofowls.github.io/APIForge/install.sh | sh
 - **Mistakes before sending:** the editors mark broken JSON, XML and GraphQL and unclosed variables.
 - **Network:** proxy, own certificate authority, client certificates, a step by step check of the way to a server.
 - **Moving in and syncing:** import from Postman, OpenAPI 3, Swagger 2 and cURL; sync between computers through a secret GitHub Gist.
+- **Local tools:** a port scan of this computer and the local network, an offline mode that sends only to local addresses, one request to up to 100 addresses.
+- **Assistant:** a short chat about the program and API testing, after a GitHub sign-in. It knows the user guide and works with your own key of OpenAI, Claude, DeepSeek or Groq.
+- **Sharing results:** copy the address, the response or an error report for a chat; status codes are explained on hover and in the help.
 
 ## Requests
 
@@ -95,6 +98,8 @@ npm run setup  # once: dependencies of the shell, the interface and the backend
 npm run dev    # the window with the interface and the backend from the sources
 npm run build  # installers in desktop/target/release/bundle
 ```
+
+The assistant takes the user's own key in the chat window. For ten free messages in development, put `GROQ_API_KEY` into `.env.local` (see `.env.example`) and encrypt it with `npx dotenvx encrypt -f .env.local --no-armor`; `npm run dev` decrypts it with the private key in `.env.keys`. Both files stay out of git, and installers carry no key.
 
 ```powershell
 npm run check  # shell, interface and backend

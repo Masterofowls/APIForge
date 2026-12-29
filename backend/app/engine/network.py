@@ -1,5 +1,6 @@
 """Proxy, certificates and a check of the way to a server."""
 
+import ipaddress
 import socket
 import ssl
 import time
@@ -152,3 +153,24 @@ def check_connection(settings: NetworkSettings, url: str, timeout: float = 5) ->
     except OSError, ValueError:
         pass
     return steps
+
+
+LOCAL_SUFFIXES = (".localhost", ".local", ".lan", ".internal", ".test", ".home.arpa")
+
+
+def is_local_address(address: str) -> bool:
+    ip = ipaddress.ip_address(address.split("%")[0])
+    return ip.is_private or ip.is_loopback or ip.is_link_local
+
+
+def is_local(url: str) -> bool:
+    """Whether the request stays on this computer or in the local network."""
+    host = (urlsplit(url).hostname or "").lower()
+    if not host:
+        return False
+    try:
+        found = socket.getaddrinfo(host, None)
+    except OSError:
+        # A short name or a local zone fails on its own if it does not exist.
+        return "." not in host or host.endswith(LOCAL_SUFFIXES)
+    return all(is_local_address(str(item[4][0])) for item in found)

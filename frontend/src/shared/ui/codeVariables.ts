@@ -26,7 +26,7 @@ export function codeVariables(variables: VariableHint[]): Extension {
     apply: insert,
   }));
   function complete(context: CompletionContext): CompletionResult | null {
-    const typed = context.matchBefore(/\{\{\s*[\p{L}\p{N}_.-]*/u);
+    const typed = context.matchBefore(/\{\{\s*\$?[\p{L}\p{N}_.-]*/u);
     if (!typed) return null;
     const word = typed.text.replace(/^\{\{\s*/, '').toLowerCase();
     return {

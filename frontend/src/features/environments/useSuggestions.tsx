@@ -7,8 +7,8 @@ import { useVariableHints } from './useVariableHints';
 import { monoFamily } from '../../shared/theme/themePrimitives';
 
 const LIMIT = 50;
-const OPEN_REFERENCE = /\{\{\s*([\p{L}\p{N}_.-]*)$/u;
-const REST_OF_REFERENCE = /^[\p{L}\p{N}_.-]*\s*\}\}/u;
+const OPEN_REFERENCE = /\{\{\s*(\$?[\p{L}\p{N}_.-]*)$/u;
+const REST_OF_REFERENCE = /^\$?[\p{L}\p{N}_.-]*\s*\}\}/u;
 
 type Item = { text: string; hint?: string };
 type State = { items: Item[]; active: number; from: number };

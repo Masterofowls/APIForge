@@ -230,7 +230,12 @@
     "auth_oauth2": "OAuth 2.0",
     "operation": "Operation",
     "grpc": "gRPC",
-    "format_failed_xml": "This does not look like XML. Check the tags."
+    "format_failed_xml": "This does not look like XML. Check the tags.",
+    "copy_url": "Copy URL",
+    "url_actions": "Address actions",
+    "open_browser": "Open in the browser",
+    "open_view": "Preview in a program window",
+    "not_a_page": "Only http and https addresses can be opened."
   },
   "assertions": {
     "add": "Add check",
@@ -301,7 +306,10 @@
     "filter_apply": "Apply",
     "filter_empty": "Nothing found at this path",
     "captured": "Saved variables: {{names}}",
-    "console": "Script output"
+    "console": "Script output",
+    "copy": "Copy response",
+    "copy_errors": "Copy errors",
+    "event_stream": "This is an event stream, shown after it ended. To watch events as they come, add the header “Accept: text/event-stream” and connect."
   },
   "environments": {
     "label": "Environment",
@@ -451,7 +459,27 @@
     "too_many_streams": "Too many connections are open. Close some.",
     "invalid_sync": "The copy on GitHub cannot be read. Your data was not changed.",
     "sync_running": "A sync is already running.",
-    "sync_busy": "Another computer is syncing right now. Try again later."
+    "sync_busy": "Another computer is syncing right now. Try again later.",
+    "offline": "Offline mode: this address is not local. Turn the mode off or use a local address.",
+    "invalid_ports": "Write ports as 80, 443, 8000-8010, no more than 100.",
+    "invalid_target": "This host was not found.",
+    "target_not_local": "Only this computer and the local network can be scanned.",
+    "scan_too_large": "Scan a smaller block or fewer ports.",
+    "assistant_limit": "The free messages of this account are used up.",
+    "assistant_off": "Add your AI key first.",
+    "assistant_key": "The provider did not accept the key.",
+    "assistant_busy": "The limit of the provider is reached. Try again later.",
+    "assistant_failed": "The assistant did not answer. Try again.",
+    "assistant_model": "The provider has no such model. Choose another one.",
+    "assistant_refused": "The model declined to answer. Ask in another way.",
+    "assistant_locked": "Enter the password of the key first.",
+    "assistant_password": "Wrong password.",
+    "assistant_short_password": "The password needs at least 8 characters.",
+    "assistant_no_store": "This system has no credential store. Turn the password protection on.",
+    "invalid_folder": "The folder cannot be read. {{message}}",
+    "no_folder": "Enter the full path of an existing folder.",
+    "folder_taken": "This folder holds another project or files that APIForge did not write. Choose another folder.",
+    "no_folder_project": "The folder has no apiforge/project.yaml."
   },
   "compare": {
     "title": "Compare responses",
@@ -572,7 +600,10 @@
     "description": "An HTTP client that sends requests, checks responses and keeps collections on your computer.",
     "repository": "Source code on GitHub",
     "releases": "All versions",
-    "issues": "Report a problem"
+    "issues": "Report a problem",
+    "codes": "Status codes",
+    "find_code": "Find a code or a word",
+    "network_errors": "Network errors"
   },
   "github": {
     "sign_in": "Sign in with GitHub",
@@ -682,7 +713,10 @@
     "step_tls": "Certificate",
     "step_ok": "Passed",
     "step_failed": "Failed",
-    "offline": "There is no network connection. Requests to this computer still work."
+    "offline": "There is no network connection. Offline mode: only local addresses are sent.",
+    "offline_manual": "Offline mode: only local addresses are sent.",
+    "offline_mode": "Offline mode",
+    "no_network": "No network: offline mode"
   },
   "cookies": {
     "empty": "Cookies appear here after servers answer.",
@@ -704,7 +738,8 @@
     "kind_sent": "Sent",
     "kind_received": "Received",
     "kind_error": "Error",
-    "kind_closed": "Closed"
+    "kind_closed": "Closed",
+    "resume": "Reconnect after event {{id}}"
   },
   "grpc": {
     "load": "Load methods",
@@ -750,5 +785,68 @@
     "never": "This computer has not synced yet.",
     "done": "Synced. Changes received: {{received}}, sent: {{sent}}.",
     "conflicts": "Synced. Changed in two places: {{conflicts}}. Your version was kept; for requests and environments the other one is saved as a “(GitHub)” copy."
+  },
+  "scan": {
+    "title": "Network scan",
+    "target": "Host or block",
+    "target_hint": "localhost, 192.168.1.10 or 192.168.1.0/24",
+    "ports": "Ports",
+    "start": "Scan",
+    "pending": "Scanning…",
+    "nothing": "No open ports found.",
+    "found": "Open ports",
+    "address": "Address",
+    "server": "Server",
+    "open": "Open"
+  },
+  "bulk": {
+    "title": "Send to several addresses",
+    "addresses": "Addresses",
+    "hint": "One per line, up to {{max}}. Method, headers and body are the same.",
+    "results": "Results",
+    "pending": "Sending…",
+    "copy": "Copy results"
+  },
+  "assistant": {
+    "title": "Assistant",
+    "intro": "Ask about APIForge, HTTP and API testing. Your messages go to the AI provider: do not paste passwords or tokens.",
+    "sign_in_text": "The assistant is available after you sign in with GitHub.",
+    "message": "Your question",
+    "you": "You",
+    "left": "{{left}} of {{limit}} free messages left",
+    "used_up": "The free messages of this account are used up.",
+    "thinking": "The assistant is writing…",
+    "key_button": "AI key",
+    "key_title": "Your AI key",
+    "key_text": "The key is sent only to its provider, which charges you for the messages. GitHub Copilot gives no API key, so it is not in the list.",
+    "provider": "Provider",
+    "key": "API key",
+    "key_keep": "Leave empty to keep the saved key",
+    "model": "Model",
+    "model_default": "Leave empty for {{model}}",
+    "own": "Your key: {{provider}}, {{model}}",
+    "remove_key": "Remove key",
+    "need_key": "Add your AI key to use the assistant.",
+    "protect": "Protect the key with a password",
+    "protect_text": "The password is asked once after the program starts. A forgotten password cannot be restored: you enter the key again.",
+    "password": "Password, at least 8 characters",
+    "password_repeat": "Repeat the password",
+    "password_mismatch": "The passwords differ",
+    "unlock_text": "Enter the password of your AI key.",
+    "unlock_password": "Key password",
+    "unlock": "Unlock"
+  },
+  "folder": {
+    "title": "Files for Git",
+    "text": "The project “{{name}}” is written as YAML files into the apiforge subfolder. Secret values and attached files are not included; check request bodies and scripts before committing.",
+    "path": "Folder path",
+    "choose": "Choose…",
+    "export": "Export to folder",
+    "import": "Import from folder",
+    "prune": "On import, delete what the folder does not have",
+    "prune_warning": "Collections, requests and environments of the project that are not in the folder will be deleted.",
+    "exported": "Files written: {{count}}.",
+    "attachments": "Attached files stay on this computer: {{count}}.",
+    "imported": "Project “{{name}}”: {{changed}} changed, {{removed}} deleted, {{kept}} kept that the folder does not have."
   }
 }

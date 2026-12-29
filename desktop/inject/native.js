@@ -196,6 +196,8 @@
     setAutostart: (enabled) => invoke('set_autostart', { enabled }),
     openWindow: (name) => invoke('open_window', { name }),
     openExternal: (url) => invoke('open_external', { url }),
+    openPreview: (url) => invoke('open_preview', { url }),
+    pickFolder: () => invoke('pick_folder'),
     notify: (title, body = '', options = {}) =>
       invoke('notify', { notification: { ...options, title, body } }),
     onAction,

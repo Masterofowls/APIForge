@@ -17,6 +17,7 @@ import { useCreateBackupMutation, useRestoreBackupMutation } from '../../shared/
 import { errorText } from '../../shared/api/errors';
 import { useNotify } from '../../shared/ui/useNotify';
 import { projectSelected } from '../requests/workspaceSlice';
+import FolderFiles from './FolderFiles';
 import { useProject } from './useProject';
 
 export default function BackupDialog({ onClose }: { onClose: () => void }) {
@@ -107,6 +108,8 @@ export default function BackupDialog({ onClose }: { onClose: () => void }) {
           onChange={(event) => void handleRestore(event)}
         />
         {error && <Alert severity="error">{error}</Alert>}
+        <Divider sx={{ my: 1 }} />
+        <FolderFiles />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('common.close')}</Button>

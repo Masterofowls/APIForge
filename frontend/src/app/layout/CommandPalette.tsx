@@ -76,6 +76,7 @@ export default function CommandPalette({ mode }: { mode: 'commands' | 'themes' }
             keys: 'Ctrl+,',
             run: () => setOverlays({ settings: true }),
           },
+          { id: 'scan', label: t('scan.title'), run: () => setOverlays({ scan: true }) },
           {
             id: 'theme',
             label: t('palette.color_theme'),

@@ -19,6 +19,7 @@ import { useEnvironment } from '../environments/useEnvironment';
 import { useSuggestions } from '../environments/useSuggestions';
 import PreviewDialog from './PreviewDialog';
 import { requestProblems } from './problems';
+import UrlActions from './UrlActions';
 import { isCurl, METHODS, missingVariables, nameFromUrl, sentText } from './spec';
 import { draftChanged, draftCreated, isDirty, type RequestTab } from './workspaceSlice';
 
@@ -172,6 +173,7 @@ export default function RequestBar(props: Props) {
       >
         <VisibilityRoundedIcon />
       </IconButton>
+      {draft.protocol === 'http' && <UrlActions tab={tab} />}
       <Button onClick={onSave} disabled={!isDirty(tab) && !!tab.requestId}>
         {t('common.save')}
       </Button>

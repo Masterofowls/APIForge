@@ -284,6 +284,34 @@ export type ClientCertificate = {
   key_file: string;
   passphrase: string;
 };
+export type AssistantProvider = 'openai' | 'anthropic' | 'deepseek' | 'groq';
+export type AssistantKey = {
+  provider: AssistantProvider;
+  model: string;
+  key: string;
+  protect: boolean;
+  password: string;
+};
+export type AssistantStatus = {
+  connected: boolean;
+  own: {
+    provider: AssistantProvider;
+    model: string;
+    protected: boolean;
+    locked: boolean;
+  } | null;
+  free: boolean;
+  used: number;
+  limit: number;
+};
+export type ChatMessage = { role: 'user' | 'assistant'; content: string };
+export type OpenPort = {
+  host: string;
+  port: number;
+  scheme: string | null;
+  status: number | null;
+  server: string;
+};
 export type NetworkSettings = {
   proxy_mode: 'system' | 'none' | 'custom';
   proxy_url: string;
@@ -321,6 +349,9 @@ export type StreamEvent = {
   kind: 'open' | 'sent' | 'received' | 'error' | 'closed';
   text: string;
   time: number;
+  /** The name and the identifier of a server-sent event. */
+  event?: string;
+  id?: string;
 };
 export type StreamPage = { events: StreamEvent[]; closed: boolean };
 export type GrpcMethod = {

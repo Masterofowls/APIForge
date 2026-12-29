@@ -7,7 +7,7 @@
     "ui"
   ],
   "scripts": {
-    "dev": "node scripts/app.mjs dev",
+    "dev": "dotenvx run -f .env.local --no-armor --ignore=MISSING_ENV_FILE -- node scripts/app.mjs dev",
     "build": "node scripts/app.mjs build",
     "check:backend": "node scripts/check-backend.mjs",
     "size": "node scripts/size.mjs",
@@ -27,6 +27,7 @@
     "node": ">=24.2"
   },
   "devDependencies": {
+    "@dotenvx/dotenvx": "^2.38.2",
     "@tauri-apps/cli": "^2.13.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/preact": "^3.2.6",

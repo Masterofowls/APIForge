@@ -10,6 +10,8 @@ const COMMANDS: &[&str] = &[
     "set_autostart",
     "open_window",
     "open_external",
+    "open_preview",
+    "pick_folder",
     "show_edit_menu",
     "take_opened",
     "notify",

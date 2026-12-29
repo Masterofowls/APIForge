@@ -8,7 +8,12 @@ analysis = Analysis(
     ["app/server.py"],
     pathex=["."],
     hiddenimports=collect_submodules("app") + collect_submodules("uvicorn") + protoc_imports,
-    datas=[("app/engine/script_runtime.js", "app/engine"), *protoc_datas],
+    datas=[
+        ("app/engine/script_runtime.js", "app/engine"),
+        # The assistant answers from the user guide.
+        ("../GUIDE.md", "app/modules/assistant"),
+        *protoc_datas,
+    ],
     binaries=protoc_binaries,
     excludes=["tkinter", "pytest"],
 )

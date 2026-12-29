@@ -4,11 +4,15 @@ import type { FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { backendConfig } from './backend';
 import type {
   CheckStep,
+  AssistantKey,
+  AssistantStatus,
+  ChatMessage,
   Collection,
   Cookie,
   GrpcMethod,
   StreamPage,
   NetworkSettings,
+  OpenPort,
   OAuthLogin,
   OAuthStatus,
   OAuthToken,
@@ -78,6 +82,7 @@ export const api = createApi({
     'Run',
     'Dashboard',
     'GitHub',
+    'Assistant',
     'Gist',
     'Sync',
     'Cookies',
@@ -259,6 +264,36 @@ export const api = createApi({
       invalidatesTags: ['Environment'],
     }),
 
+    getAssistant: build.query<AssistantStatus, void>({
+      query: () => '/assistant/status',
+      providesTags: ['GitHub', 'Assistant'],
+    }),
+    askAssistant: build.mutation<{ reply: string }, ChatMessage[]>({
+      query: (messages) => ({ url: '/assistant/messages', method: 'POST', body: { messages } }),
+      invalidatesTags: ['Assistant'],
+    }),
+    saveAssistantKey: build.mutation<void, AssistantKey>({
+      query: (body) => ({ url: '/assistant/key', method: 'PUT', body }),
+      invalidatesTags: ['Assistant'],
+    }),
+    unlockAssistant: build.mutation<void, string>({
+      query: (password) => ({ url: '/assistant/unlock', method: 'POST', body: { password } }),
+      invalidatesTags: ['Assistant'],
+    }),
+    removeAssistantKey: build.mutation<void, void>({
+      query: () => ({ url: '/assistant/key', method: 'DELETE' }),
+      invalidatesTags: ['Assistant'],
+    }),
+    getAssistantModels: build.query<{ items: string[] }, void>({
+      query: () => '/assistant/models',
+      providesTags: ['Assistant'],
+    }),
+    setOffline: build.mutation<void, boolean>({
+      query: (offline) => ({ url: '/network/offline', method: 'PUT', body: { offline } }),
+    }),
+    scanNetwork: build.mutation<OpenPort[], { target: string; ports: string }>({
+      query: (body) => ({ url: '/network/scan', method: 'POST', body }),
+    }),
     execute: build.mutation<ExecutionResult, ExecuteArgs>({
       query: (body) => ({ url: '/execute', method: 'POST', body }),
       // Scripts and variables from the response write into the environment.
@@ -401,6 +436,19 @@ export const api = createApi({
         },
       }),
     }),
+    exportFolder: build.mutation<
+      { written: number; removed: number; attachments: number },
+      { project_id: string; path: string }
+    >({
+      query: (body) => ({ url: '/folder/export', method: 'POST', body }),
+    }),
+    importFolder: build.mutation<
+      { project: Project; changed: number; removed: number; kept: number },
+      { path: string; prune: boolean }
+    >({
+      query: (body) => ({ url: '/folder/import', method: 'POST', body }),
+      invalidatesTags: ['Project', 'Collection', 'Request', 'Environment'],
+    }),
     restoreBackup: build.mutation<Project[], File>({
       query: (file) => {
         const body = new FormData();
@@ -529,6 +577,15 @@ export const {
   useSendStreamMessageMutation,
   useGrpcMethodsMutation,
   useGetNetworkSettingsQuery,
+  useExecuteMutation,
+  useSetOfflineMutation,
+  useGetAssistantQuery,
+  useAskAssistantMutation,
+  useSaveAssistantKeyMutation,
+  useRemoveAssistantKeyMutation,
+  useUnlockAssistantMutation,
+  useGetAssistantModelsQuery,
+  useScanNetworkMutation,
   useSaveNetworkSettingsMutation,
   useCheckConnectionMutation,
   useGetCookiesQuery,
@@ -565,6 +622,8 @@ export const {
   useReadRepositoryFileMutation,
   useCreateBackupMutation,
   useRestoreBackupMutation,
+  useExportFolderMutation,
+  useImportFolderMutation,
   usePrepareSamplesMutation,
   useLazyExportPostmanQuery,
 } = api;

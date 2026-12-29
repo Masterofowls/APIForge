@@ -28,6 +28,7 @@ import { formatDateTime, formatDuration, formatSize } from '../shared/lib/format
 import { monoFamily } from '../shared/theme/themePrimitives';
 import ConfirmDialog from '../shared/ui/ConfirmDialog';
 import EmptyState from '../shared/ui/EmptyState';
+import StatusCode from '../shared/ui/StatusCode';
 import MethodLabel from '../shared/ui/MethodLabel';
 import Page from '../shared/ui/Page';
 import Pager, { PAGE_SIZE } from '../shared/ui/Pager';
@@ -228,7 +229,11 @@ export default function HistoryPage() {
                             color: toneColor(statusTone(item.status_code)),
                           }}
                         >
-                          {item.status_code ?? t('runs.result_failed')}
+                          {item.status_code === null ? (
+                            t('runs.result_failed')
+                          ) : (
+                            <StatusCode code={item.status_code} grpc={item.method === 'GRPC'} />
+                          )}
                         </TableCell>
                         <TableCell align="right">{formatDuration(item.duration_ms)}</TableCell>
                         <TableCell align="right">{formatSize(item.size)}</TableCell>

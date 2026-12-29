@@ -8,6 +8,7 @@ from app.database.models import Project
 from app.database.session import SessionDep
 from app.engine.network import CheckStep, NetworkSettings, check_connection
 from app.engine.oauth import BrowserLogin, grant_fields, request_token
+from app.engine.scan import OpenPort, scan
 from app.engine.spec import Auth
 from app.modules.environments.service import load_variables
 from app.modules.network.store import cookie_key, network_settings, read_setting, write_setting
@@ -30,6 +31,15 @@ class CheckInput(InputModel):
     project_id: str
     environment_id: str | None = None
     url: str = Field(min_length=1, max_length=20_000)
+
+
+class OfflineInput(InputModel):
+    offline: bool
+
+
+class ScanInput(InputModel):
+    target: str = Field(min_length=1, max_length=300)
+    ports: str = Field(min_length=1, max_length=1000)
 
 
 class TokenInput(InputModel):
@@ -75,6 +85,16 @@ def check(data: CheckInput, session: SessionDep) -> list[CheckStep]:
     settings = network_settings(session)
     session.rollback()
     return check_connection(settings, url)
+
+
+@router.put("/network/offline", status_code=204)
+def set_offline(data: OfflineInput, request: Request) -> None:
+    request.app.state.sender.offline = data.offline
+
+
+@router.post("/network/scan")
+def scan_network(data: ScanInput) -> list[OpenPort]:
+    return scan(data.target, data.ports)
 
 
 @router.get("/projects/{project_id}/cookies", response_model=list[CookieOut])

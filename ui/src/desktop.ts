@@ -101,6 +101,8 @@ export interface Desktop {
   setAutostart(enabled: boolean): Promise<void>;
   openWindow(name: string): Promise<void>;
   openExternal(url: string): Promise<void>;
+  /** A web address in a window of the program that has no access to it. */
+  openPreview(url: string): Promise<void>;
   notify(title: string, body?: string, options?: NotificationOptions): Promise<void>;
   /** Own commands from the menus of the icons, and buttons of notifications. */
   onAction(handler: (action: Action) => void): () => void;
@@ -202,6 +204,9 @@ export function browserDesktop(): Desktop {
     setAutostart: unavailable,
     openWindow: unavailable,
     async openExternal(url) {
+      window.open(url, '_blank', 'noopener');
+    },
+    async openPreview(url) {
       window.open(url, '_blank', 'noopener');
     },
     notify: unavailable,

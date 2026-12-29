@@ -27,6 +27,19 @@ export function takesOneMessage(spec: RequestSpec, projectId: string): boolean {
   return methods?.find((item) => item.name === spec.grpc.method)?.client_streaming === false;
 }
 
+/** The header that a browser's EventSource sends: the answer is a stream of events. */
+export function wantsEvents({ protocol, headers }: RequestSpec): boolean {
+  return (
+    protocol === 'http' &&
+    headers.some(
+      (row) =>
+        row.enabled &&
+        row.key.trim().toLowerCase() === 'accept' &&
+        row.value.toLowerCase().includes('text/event-stream'),
+    )
+  );
+}
+
 /** Whether the request needs an open connection instead of one answer. */
 export function isStreaming(spec: RequestSpec, projectId: string): boolean {
   if (spec.protocol === 'websocket') return true;
@@ -35,5 +48,5 @@ export function isStreaming(spec: RequestSpec, projectId: string): boolean {
     const method = methods?.find((item) => item.name === spec.grpc.method);
     return !!method && (method.client_streaming || method.server_streaming);
   }
-  return isSubscription(spec);
+  return wantsEvents(spec) || isSubscription(spec);
 }

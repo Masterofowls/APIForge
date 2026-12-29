@@ -11,7 +11,9 @@ from app.database.session import SessionDep
 from app.engine import grpc_client
 from app.engine.cookies import load_jar
 from app.engine.executor import prepare
+from app.engine.network import is_local
 from app.engine.spec import RequestSpec
+from app.engine.sse import run_events
 from app.engine.streams import Stream, open_socket, run_subscription, run_websocket
 from app.engine.variables import Variables
 from app.modules.environments.service import load_variables
@@ -40,6 +42,8 @@ class StreamEvent(BaseModel):
     kind: str
     text: str
     time: float
+    event: str = ""
+    id: str = ""
 
 
 class StreamPage(BaseModel):
@@ -157,16 +161,28 @@ def open_stream(data: StreamInput, request: Request, session: SessionDep) -> Str
         can_send = True
     else:
         find = request.app.state.sender.find_file
-        subscription = spec.protocol == "http" and spec.body.mode == "graphql"
+        events = spec.protocol == "http" and any(
+            item.enabled
+            and item.key.strip().lower() == "accept"
+            and "text/event-stream" in item.value.lower()
+            for item in spec.headers
+        )
+        subscription = not events and spec.protocol == "http" and spec.body.mode == "graphql"
         # Headers and authorization are built the same way as for a request.
         prepared = prepare(
-            spec if subscription else spec.model_copy(update={"body": type(spec.body)()}),
+            spec if subscription or events else spec.model_copy(update={"body": type(spec.body)()}),
             variables,
             find,
         )
         url, headers, timeout = prepared.url, prepared.headers, spec.options.timeout_ms / 1000
         verify = spec.options.verify_tls
-        if subscription:
+        if events:
+
+            def work(target: Stream) -> None:
+                follow = spec.options.follow_redirects
+                run_events(target, prepared, network, verify, follow, jar, timeout)
+
+        elif subscription:
             payload = json.loads(prepared.content or b"{}")
             auth = next((v for k, v in headers if k.lower() == "authorization"), "")
 
@@ -183,6 +199,11 @@ def open_stream(data: StreamInput, request: Request, session: SessionDep) -> Str
 
         else:
             raise AppError(422, "not_a_stream", "This request has one response")
+    target = variables.resolve(data.spec.url).strip()
+    if request.app.state.sender.offline and not is_local(
+        target if "://" in target else f"//{target}"
+    ):
+        raise AppError(422, "offline", "Offline mode: only local addresses")
     request.app.state.streams.start(stream, work)
     return StreamOut(id=stream.id, can_send=can_send)
 

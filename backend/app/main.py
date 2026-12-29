@@ -14,12 +14,15 @@ from app.database.session import (
     prepare_schema,
 )
 from app.engine.streams import StreamManager
+from app.modules.assistant.keys import KeyStore
+from app.modules.assistant.router import router as assistant_router
 from app.modules.backup.router import router as backup_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.environments.router import router as environments_router
 from app.modules.execution.router import router as execution_router
 from app.modules.execution.sender import Sender
 from app.modules.files.router import router as files_router
+from app.modules.folder.router import router as folder_router
 from app.modules.github.router import router as github_router
 from app.modules.github.tokens import KeyringTokens
 from app.modules.importing.router import router as importing_router
@@ -66,6 +69,11 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.github_tokens = KeyringTokens(str(settings.data_dir.resolve()))
     app.state.github_login = None
     app.state.github_transport = None
+    app.state.assistant_transport = None
+    app.state.assistant_account = None
+    app.state.assistant_connection = KeyStore(settings.data_dir)
+    # The decrypted key of a protected connection, until the program closes.
+    app.state.assistant_unlocked = None
     # Set by app.server: asks the process to end.
     app.state.stop = None
 
@@ -101,9 +109,11 @@ def create_app(settings: Settings) -> FastAPI:
         samples_router,
         importing_router,
         backup_router,
+        folder_router,
         github_router,
         network_router,
         streams_router,
+        assistant_router,
     ):
         api.include_router(router)
     app.include_router(api)

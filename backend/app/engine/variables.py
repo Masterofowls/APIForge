@@ -1,12 +1,25 @@
 import json
+import random
 import re
-from collections.abc import Iterable, Mapping
+import time
+import uuid
+from collections.abc import Callable, Iterable, Mapping
+from datetime import UTC, datetime
 from urllib.parse import quote, quote_plus
 
 from app.core.errors import AppError
 
-PLACEHOLDER = re.compile(r"\{\{\s*([\w.-]+)\s*\}\}")
+PLACEHOLDER = re.compile(r"\{\{\s*(\$?[\w.-]+)\s*\}\}")
 MASK = "***"
+# Made at the moment of sending, a new one for every place. The names are those of Postman.
+DYNAMIC: dict[str, Callable[[], str]] = {
+    "$guid": lambda: str(uuid.uuid4()),
+    "$randomUUID": lambda: str(uuid.uuid4()),
+    "$timestamp": lambda: str(int(time.time())),
+    "$isoTimestamp": lambda: datetime.now(UTC).isoformat(timespec="milliseconds")[:-6] + "Z",
+    # Test data, not a secret.
+    "$randomInt": lambda: str(random.randint(0, 1000)),  # noqa: S311
+}
 _SENSITIVE = re.compile(r"token|secret|passw|api[_-]?key|session|auth", re.IGNORECASE)
 
 
@@ -68,6 +81,8 @@ class Variables:
             if name in stack:
                 self._cyclic.add(name)
             elif name not in self._values:
+                if make := DYNAMIC.get(name):
+                    return make()
                 self._missing.add(name)
             else:
                 return self._resolve(self._values[name], (*stack, name))

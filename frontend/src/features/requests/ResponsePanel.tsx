@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useRef, useState, type FormEvent } from 'react';
 import { openSearchPanel } from '@codemirror/search';
 import CompareArrowsRoundedIcon from '@mui/icons-material/CompareArrowsRounded';
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import FilterAltRoundedIcon from '@mui/icons-material/FilterAltRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -21,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { useFilterResponseMutation } from '../../shared/api/api';
 import { describeError, errorText } from '../../shared/api/errors';
 import type { ExecutionResult } from '../../shared/api/types';
+import { copyText } from '../../shared/lib/clipboard';
 import { bytesFromBase64, saveBlob } from '../../shared/lib/download';
 import { formatDuration, formatSize } from '../../shared/lib/format';
 import { formatJson } from '../../shared/lib/json';
@@ -28,9 +30,12 @@ import { monoFamily } from '../../shared/theme/themePrimitives';
 import { codeLinks } from '../../shared/ui/codeLinks';
 import { appearSx } from '../../shared/ui/motion';
 import { panelSx } from '../../shared/ui/panel';
+import StatusCode from '../../shared/ui/StatusCode';
 import { statusTone, toneColor } from '../../shared/ui/tones';
+import { useNotify } from '../../shared/ui/useNotify';
 import ConnectionCheck from '../network/ConnectionCheck';
 import AssertionResults from './AssertionResults';
+import { errorReport, hasErrors } from './report';
 import type { TabResult } from './resultsSlice';
 
 const CodeEditor = lazy(() => import('../../shared/ui/CodeEditor'));
@@ -100,6 +105,11 @@ function ResponseContent({ state, target, ...view }: Props) {
         {failure
           ? describeError(t, failure.code, failure.names, failure.message)
           : errorText(t, state.error)}
+        {state.result && (
+          <Box sx={{ mt: 1 }}>
+            <CopyButton label={t('response.copy_errors')} text={errorReport(state.result)} />
+          </Box>
+        )}
         {failure && NETWORK_ERRORS.includes(failure.code) && (
           <Box sx={{ mt: 1 }}>
             <ConnectionCheck {...target} />
@@ -136,6 +146,8 @@ function ResponseView(props: ResponseViewProps) {
   const language = formatted !== null ? 'json' : isXml ? 'xml' : 'text';
   const shownBody = filtered ?? (view !== 'raw' && formatted !== null ? formatted : result.body);
 
+  const copy = useCopy();
+
   function handleDownload() {
     const content = isText ? result.body : bytesFromBase64(result.body);
     const extension = formatted ? 'json' : isText ? 'txt' : (type.split('/')[1] ?? 'bin');
@@ -150,6 +162,9 @@ function ResponseView(props: ResponseViewProps) {
 
   return (
     <>
+      {type === 'text/event-stream' && (
+        <Alert severity="info">{t('response.event_stream')}</Alert>
+      )}
       <Stack
         direction="row"
         role="status"
@@ -170,7 +185,7 @@ function ResponseView(props: ResponseViewProps) {
           }}
         >
           <Box component="span" sx={{ fontFamily: monoFamily, fontSize: 24, fontWeight: 700 }}>
-            {result.status_code}
+            <StatusCode code={result.status_code} grpc={result.method === 'GRPC'} />
           </Box>
           <span>{result.reason}</span>
         </Box>
@@ -183,12 +198,16 @@ function ResponseView(props: ResponseViewProps) {
             color={passed === total ? 'success.main' : 'error.main'}
           />
         )}
+        <Box sx={{ ml: 'auto' }} />
+        {hasErrors(result) && (
+          <CopyButton label={t('response.copy_errors')} text={errorReport(result)} />
+        )}
         {previousId && result.history_id && (
           <Button
             size="small"
             startIcon={<CompareArrowsRoundedIcon />}
             onClick={() => onCompare(previousId, result.history_id ?? '')}
-            sx={{ ml: 'auto', mr: 1, alignSelf: 'center' }}
+            sx={{ mr: 1, alignSelf: 'center' }}
           >
             {t('response.compare')}
           </Button>
@@ -265,6 +284,16 @@ function ResponseView(props: ResponseViewProps) {
                 onClick={() => editor.current?.view && openSearchPanel(editor.current.view)}
               >
                 <SearchRoundedIcon />
+              </IconButton>
+            )}
+            {isText && (
+              <IconButton
+                size="small"
+                aria-label={t('response.copy')}
+                title={t('response.copy')}
+                onClick={() => void copy(shownBody)}
+              >
+                <ContentCopyRoundedIcon />
               </IconButton>
             )}
             <IconButton
@@ -379,6 +408,34 @@ function ResponseView(props: ResponseViewProps) {
         )}
       </Box>
     </>
+  );
+}
+
+function useCopy() {
+  const { t } = useTranslation();
+  const { notify } = useNotify();
+  return async (text: string) => {
+    try {
+      await copyText(text);
+      notify(t('common.copied'));
+    } catch {
+      notify(t('common.copy_failed'), 'error');
+    }
+  };
+}
+
+function CopyButton({ label, text }: { label: string; text: string }) {
+  const copy = useCopy();
+  return (
+    <Button
+      size="small"
+      color="inherit"
+      startIcon={<ContentCopyRoundedIcon />}
+      onClick={() => void copy(text)}
+      sx={{ mr: 1, alignSelf: 'center' }}
+    >
+      {label}
+    </Button>
   );
 }
 

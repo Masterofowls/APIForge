@@ -18,7 +18,7 @@ import RequestTabs from '../features/requests/RequestTabs';
 import ResponsePanel, { type ResponseSection } from '../features/requests/ResponsePanel';
 import SaveDialog from '../features/requests/SaveDialog';
 import { sendRequest } from '../features/requests/resultsSlice';
-import { emptyAuth, emptySpec, nameFromUrl } from '../features/requests/spec';
+import { emptyAuth, emptyRow, emptySpec, nameFromUrl } from '../features/requests/spec';
 import { useCopyCurl } from '../features/requests/useCopyCurl';
 import {
   draftChanged,
@@ -95,6 +95,16 @@ export default function RequestsPage() {
     const { id } = active;
     const call = dispatch(sendRequest({ tab: active, environmentId: environment?.id ?? null }));
     running.current.set(id, call);
+  }
+
+  /** The header goes with this connection only; the request stays as it was. */
+  function resume(lastId: string) {
+    if (!active) return;
+    const { draft } = active;
+    const others = draft.headers.filter((row) => row.key.trim().toLowerCase() !== 'last-event-id');
+    const header = { ...emptyRow(), key: 'Last-Event-ID', value: lastId };
+    const tab = { ...active, draft: { ...draft, headers: [...others, header] } };
+    void dispatch(connectStream({ tab, environmentId: environment?.id ?? null }));
   }
 
   async function handleSave(tab = active) {
@@ -326,6 +336,7 @@ export default function RequestsPage() {
                   {streaming || stream ? (
                     <StreamPanel
                       stream={stream}
+                      onResume={resume}
                       oneMessage={takesOneMessage(active.draft, project.id)}
                       spec={active.draft}
                       onMessageChange={(text) =>

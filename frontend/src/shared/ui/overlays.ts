@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from 'react';
 
 /** What lies over the pages: the command palette, the settings, the help and the terminal panel. */
-export type HelpSection = 'help' | 'faq' | 'about';
+export type HelpSection = 'help' | 'codes' | 'faq' | 'about';
 export type Overlays = {
   palette: 'commands' | 'themes' | null;
   settings: boolean;
   // `login` starts the sign-in at once.
   github: 'account' | 'login' | null;
   help: HelpSection | null;
+  scan: boolean;
+  assistant: boolean;
   terminal: boolean;
 };
 
@@ -16,6 +18,8 @@ const closed: Overlays = {
   settings: false,
   github: null,
   help: null,
+  scan: false,
+  assistant: false,
   terminal: false,
 };
 let state = closed;

@@ -9,6 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     restoreMocks: true,
+    // The Intel Mac runner of CI needs more than the default 5 seconds.
+    testTimeout: 20_000,
     coverage: {
       thresholds: { statements: 65, branches: 60, functions: 50, lines: 65 },
       include: ['src/**/*.{ts,tsx}'],

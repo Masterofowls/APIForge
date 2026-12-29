@@ -80,12 +80,14 @@ def file_ids(spec: RequestSpec) -> list[str]:
     return [i.file_id for i in [spec.body, *spec.body.fields, *spec.grpc.protos] if i.file_id]
 
 
+# A reference to a variable, alone or after the name of an authorization scheme.
+_REFERENCE = re.compile(r"((Bearer|Basic|Token) )?\{\{[^{}]*\}\}")
 _SECRET_NAME = re.compile(r"authorization|cookie|token|secret|passw|api[-_]?key", re.IGNORECASE)
 
 
 def _hidden(value: str) -> str:
     # A reference to a variable says nothing: the value of a secret one is left out.
-    return value if value.startswith("{{") and value.endswith("}}") else ""
+    return value if _REFERENCE.fullmatch(value) else ""
 
 
 def redact_auth(auth: Auth) -> None:

@@ -1,13 +1,19 @@
+import RadarRoundedIcon from '@mui/icons-material/RadarRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
+import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { useAutoSync } from '../../features/github/useAutoSync';
+import OfflineButton from '../../features/network/OfflineButton';
 import OfflineNotice from '../../features/network/OfflineNotice';
+import ScanDialog from '../../features/network/ScanDialog';
 import { lazy, Suspense, useState } from 'react';
+import AssistantButton from '../../features/assistant/AssistantButton';
+import AssistantDialog from '../../features/assistant/AssistantDialog';
 import DesktopBridgeEffects from '../../features/desktop/DesktopBridgeEffects';
 import EnvironmentSelect from '../../features/environments/EnvironmentSelect';
 import FileDrop from '../../features/workspace/FileDrop';
@@ -23,7 +29,7 @@ import { CONTROLS_WIDTH } from './WindowControls';
 const TerminalPanel = lazy(() => import('../../features/terminal/TerminalPanel'));
 
 export default function AppLayout() {
-  const { terminal } = useOverlays();
+  const { terminal, scan } = useOverlays();
   // Once opened, the shell lives on while its panel is hidden.
   const [terminalStarted, setTerminalStarted] = useState(false);
   if (terminal && !terminalStarted) setTerminalStarted(true);
@@ -99,7 +105,21 @@ export default function AppLayout() {
             Ctrl+Shift+P
           </Box>
         </ButtonBase>
-        <Stack direction="row" data-tauri-drag-region sx={{ justifyContent: 'flex-end' }}>
+        <Stack
+          direction="row"
+          data-tauri-drag-region
+          sx={{ justifyContent: 'flex-end', alignItems: 'center', gap: 0.5 }}
+        >
+          <IconButton
+            size="small"
+            aria-label={t('scan.title')}
+            title={t('scan.title')}
+            onClick={() => setOverlays({ scan: true })}
+          >
+            <RadarRoundedIcon />
+          </IconButton>
+          <OfflineButton />
+          <AssistantButton />
           <EnvironmentSelect />
         </Stack>
       </Box>
@@ -113,6 +133,7 @@ export default function AppLayout() {
       >
         <Navigation />
         <Stack sx={{ flexGrow: 1, minWidth: 0, minHeight: 0 }}>
+          <OfflineNotice />
           <Box
             component="main"
             id="content"
@@ -129,7 +150,6 @@ export default function AppLayout() {
               pb: { xs: 0.5, md: 1 },
             }}
           >
-            <OfflineNotice />
             {/* The key resets page state such as open dialogs and page numbers. */}
             <Outlet key={project.id} />
           </Box>
@@ -141,6 +161,8 @@ export default function AppLayout() {
         </Stack>
       </Box>
       <FileDrop />
+      <AssistantDialog />
+      {scan && <ScanDialog onClose={() => setOverlays({ scan: false })} />}
       <DesktopBridgeEffects />
       <AppShortcuts />
     </Stack>

@@ -92,6 +92,8 @@ fn try_run() -> anyhow::Result<()> {
             commands::set_autostart,
             commands::open_window,
             commands::open_external,
+            commands::open_preview,
+            commands::pick_folder,
             commands::show_edit_menu,
             commands::take_opened,
             commands::notify,

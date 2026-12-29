@@ -19,6 +19,7 @@ use crate::settings::Settings;
 use crate::{appearance, state, taskbar, webview};
 
 pub const MAIN: &str = "main";
+const PREVIEW: &str = "preview";
 /// Pages drawn by the backend prove with this cookie that the app opened them.
 const COOKIE: &str = "desktop_token";
 const NATIVE_JS: &str = include_str!("../inject/native.js");
@@ -90,6 +91,35 @@ pub fn open_extra(app: &AppHandle, label: &str) -> tauri::Result<()> {
         .center()
         .build()?;
     show_later(window);
+    Ok(())
+}
+
+/// Shows a web address in a window of its own. The page is a stranger: it gets no
+/// script of the program, and no capability names a remote address.
+pub fn open_preview(app: &AppHandle, url: Url) -> tauri::Result<()> {
+    if !matches!(url.scheme(), "http" | "https") {
+        return Err(tauri::Error::InvalidArgs(
+            "open_preview",
+            "url",
+            serde::de::Error::custom("only http and https addresses"),
+        ));
+    }
+    if let Some(window) = app.get_webview_window(PREVIEW) {
+        window.navigate(url)?;
+        window.unminimize()?;
+        return window.set_focus();
+    }
+    let opener = app.clone();
+    let title = url.to_string();
+    WebviewWindowBuilder::new(app, PREVIEW, WebviewUrl::External(url))
+        .title(title)
+        .inner_size(1100.0, 760.0)
+        .center()
+        .on_new_window(move |url, _| {
+            open_external(&opener, &url);
+            NewWindowResponse::Deny
+        })
+        .build()?;
     Ok(())
 }
 

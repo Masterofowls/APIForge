@@ -12,7 +12,9 @@ import { useTranslation } from 'react-i18next';
 import { useSendStreamMessageMutation } from '../../shared/api/api';
 import { errorText } from '../../shared/api/errors';
 import type { RequestSpec, StreamEvent } from '../../shared/api/types';
+import { formatJson } from '../../shared/lib/json';
 import { monoFamily } from '../../shared/theme/themePrimitives';
+import { appearSx } from '../../shared/ui/motion';
 import { panelSx } from '../../shared/ui/panel';
 import { useNotify } from '../../shared/ui/useNotify';
 import { useVariableHints } from '../environments/useVariableHints';
@@ -33,9 +35,12 @@ type Props = {
   spec: RequestSpec;
   oneMessage: boolean;
   onMessageChange: (text: string) => void;
+  /** Connects again, asking for what came after this event. */
+  onResume: (lastId: string) => void;
 };
 
-export default function StreamPanel({ stream, spec, oneMessage, onMessageChange }: Props) {
+export default function StreamPanel(props: Props) {
+  const { stream, spec, oneMessage, onMessageChange, onResume } = props;
   const { t } = useTranslation();
   const { notifyError } = useNotify();
   const hints = useVariableHints();
@@ -49,6 +54,7 @@ export default function StreamPanel({ stream, spec, oneMessage, onMessageChange 
   const live = !!stream && !stream.closed;
   const canSend = live && stream.canSend && !!stream.id;
   const writes = spec.protocol !== 'http';
+  const lastId = stream?.closed ? stream.events.findLast((event) => event.id)?.id : undefined;
   const deliver = (message: { text?: string; end?: boolean }) => {
     if (stream?.id)
       send({ id: stream.id, ...message })
@@ -69,9 +75,16 @@ export default function StreamPanel({ stream, spec, oneMessage, onMessageChange 
       aria-label={t('streams.title')}
       sx={[panelSx, { height: '100%', p: 1.5, gap: 1, minHeight: 0 }]}
     >
-      <Typography role="status" variant="body2" sx={{ color: 'text.secondary' }}>
-        {status}
-      </Typography>
+      <Stack direction="row" sx={{ gap: 1, alignItems: 'center', justifyContent: 'space-between' }}>
+        <Typography role="status" variant="body2" sx={{ color: 'text.secondary' }}>
+          {status}
+        </Typography>
+        {lastId && (
+          <Button size="small" onClick={() => onResume(lastId)}>
+            {t('streams.resume', { id: lastId })}
+          </Button>
+        )}
+      </Stack>
       {stream?.error !== undefined && stream.error !== null && (
         <Alert severity="error">{errorText(t, stream.error)}</Alert>
       )}
@@ -83,9 +96,13 @@ export default function StreamPanel({ stream, spec, oneMessage, onMessageChange 
         tabIndex={0}
         sx={{ listStyle: 'none', m: 0, p: 0, flexGrow: 1, minHeight: 80, overflow: 'auto' }}
       >
-        {stream?.events.map((event) => (
-          <Message key={event.index} event={event} />
-        ))}
+        {stream?.events.map((event) =>
+          event.event ? (
+            <ServerEvent key={event.index} event={event} />
+          ) : (
+            <Message key={event.index} event={event} />
+          ),
+        )}
       </Box>
       {writes && (
         <>
@@ -154,5 +171,49 @@ function Message({ event }: { event: StreamEvent }) {
         {new Date(event.time * 1000).toLocaleTimeString()}
       </Typography>
     </Stack>
+  );
+}
+
+/** A server-sent event as a message in a chat: who, when, and what it says. */
+function ServerEvent({ event }: { event: StreamEvent }) {
+  return (
+    <Box
+      component="li"
+      sx={[
+        appearSx,
+        {
+          width: 'fit-content',
+          maxWidth: 'min(720px, 100%)',
+          my: 0.75,
+          px: 1.5,
+          py: 1,
+          borderRadius: 3,
+          borderBottomLeftRadius: 4,
+          bgcolor: 'action.hover',
+        },
+      ]}
+    >
+      <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline' }}>
+        <Typography variant="body2" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+          {event.event}
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary', ml: 'auto', flexShrink: 0 }}>
+          {event.id && `id ${event.id}, `}
+          {new Date(event.time * 1000).toLocaleTimeString()}
+        </Typography>
+      </Stack>
+      <Box
+        component="pre"
+        sx={{
+          m: 0,
+          fontFamily: monoFamily,
+          fontSize: 13,
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {formatJson(event.text) ?? event.text}
+      </Box>
+    </Box>
   );
 }

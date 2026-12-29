@@ -1,3 +1,4 @@
+import { DYNAMIC_NAMES } from '../environments/dynamicValues';
 import type {
   Assertion,
   FormField,
@@ -65,11 +66,11 @@ export const emptySpec = (): RequestSpec => ({
   options: { timeout_ms: 30_000, follow_redirects: true, verify_tls: true, use_cookies: true },
 });
 
-const PLACEHOLDER = /\{\{\s*([\p{L}\p{N}_.-]+)\s*\}\}/gu;
+const PLACEHOLDER = /\{\{\s*(\$?[\p{L}\p{N}_.-]+)\s*\}\}/gu;
 
 export function missingVariables(text: string, known: ReadonlySet<string>): string[] {
   const names = Array.from(text.matchAll(PLACEHOLDER), (match) => match[1]);
-  return [...new Set(names)].filter((name) => !known.has(name));
+  return [...new Set(names)].filter((name) => !known.has(name) && !DYNAMIC_NAMES.has(name));
 }
 
 /** Adds the fields that a draft saved by an older version does not have. */

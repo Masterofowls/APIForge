@@ -16,6 +16,7 @@ import { useDesktopState } from '../../shared/desktop/useDesktopState';
 import { monoFamily } from '../../shared/theme/themePrimitives';
 import { openLink } from '../../shared/ui/openLink';
 import { setOverlays, type HelpSection } from '../../shared/ui/overlays';
+import CodesCatalog from './CodesCatalog';
 import { HELP_SECTIONS } from './helpSections';
 import { appearSx } from '../../shared/ui/motion';
 
@@ -104,6 +105,7 @@ export default function HelpDialog({ section }: { section: HelpSection }) {
               </Box>
             </Stack>
           )}
+          {section === 'codes' && <CodesCatalog />}
           {section === 'faq' &&
             QUESTIONS.map((name) => (
               <Accordion key={name} disableGutters>

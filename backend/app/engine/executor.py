@@ -16,7 +16,7 @@ import httpx
 from app.core.errors import AppError
 from app.engine import grpc_client
 from app.engine.assertions import AssertionResult, evaluate, extract
-from app.engine.network import NetworkSettings, client_options
+from app.engine.network import NetworkSettings, client_options, is_local
 from app.engine.oauth import TokenCache
 from app.engine.scripts import ScriptError, ScriptResult, run_script
 from app.engine.spec import Assertion, RequestSpec
@@ -243,6 +243,34 @@ def _decode_body(raw: bytes, response: httpx.Response, truncated: bool) -> tuple
     return base64.b64encode(raw).decode(), "base64"
 
 
+def request_payload(
+    prepared: PreparedRequest, stack: ExitStack
+) -> tuple[list[tuple[bytes, bytes]], dict[str, Any]]:
+    """The headers and the body for httpx. The stack closes the files that are sent."""
+    headers = [("User-Agent", USER_AGENT)]
+    if any(key.lower() == "user-agent" for key, _ in prepared.headers):
+        headers = []
+    encoded = [(key.encode(), value.encode()) for key, value in headers + prepared.headers]
+
+    def open_file(file: LocalFile) -> IO[bytes]:
+        return stack.enter_context(file.path.open("rb"))
+
+    payload: dict[str, Any] = {}
+    if prepared.content is not None:
+        payload["content"] = prepared.content
+    elif prepared.file:
+        payload["content"] = open_file(prepared.file)
+        encoded.append((b"Content-Length", str(prepared.file.path.stat().st_size).encode()))
+    elif prepared.parts:
+        payload["files"] = [
+            (name, (part.name, open_file(part), part.content_type))
+            if isinstance(part, LocalFile)
+            else (name, (None, part.encode()))
+            for name, part in prepared.parts
+        ]
+    return encoded, payload
+
+
 def _send(
     prepared: PreparedRequest,
     spec: RequestSpec,
@@ -251,30 +279,8 @@ def _send(
     network: NetworkSettings,
 ) -> None:
     timeout = spec.options.timeout_ms / 1000
-    headers = [("User-Agent", USER_AGENT)]
-    if any(key.lower() == "user-agent" for key, _ in prepared.headers):
-        headers = []
-    encoded = [(key.encode(), value.encode()) for key, value in headers + prepared.headers]
-
     with ExitStack() as stack:
-
-        def open_file(file: LocalFile) -> IO[bytes]:
-            return stack.enter_context(file.path.open("rb"))
-
-        payload: dict[str, Any] = {}
-        if prepared.content is not None:
-            payload["content"] = prepared.content
-        elif prepared.file:
-            payload["content"] = open_file(prepared.file)
-            encoded.append((b"Content-Length", str(prepared.file.path.stat().st_size).encode()))
-        elif prepared.parts:
-            payload["files"] = [
-                (name, (part.name, open_file(part), part.content_type))
-                if isinstance(part, LocalFile)
-                else (name, (None, part.encode()))
-                for name, part in prepared.parts
-            ]
-
+        encoded, payload = request_payload(prepared, stack)
         client = stack.enter_context(
             httpx.Client(
                 timeout=timeout,
@@ -437,6 +443,7 @@ def execute(
     jar: CookieJar | None = None,
     network: NetworkSettings | None = None,
     tokens: TokenCache | None = None,
+    offline: bool = False,
 ) -> ExecutionResult:
     """Raises AppError when the request cannot be built; network failures go to result.error."""
     data = data or {}
@@ -481,6 +488,11 @@ def execute(
     for name, value in before.headers:
         prepared.set_header(name, variables.resolve(value))
     result = ExecutionResult(method=prepared.method, url=prepared.url, console=before.console)
+    if offline:
+        target = variables.resolve(spec.url).strip() if spec.protocol == "grpc" else prepared.url
+        if not is_local(target if "://" in target else f"//{target}"):
+            result.error = {"code": "offline", "message": ""}
+            return result
     try:
         if spec.protocol == "grpc":
             _call_grpc(spec, prepared, result, variables, find_file, network)
